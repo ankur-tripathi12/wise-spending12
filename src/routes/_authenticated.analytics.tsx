@@ -25,8 +25,9 @@ function AnalyticsPage() {
     <>
       <PageHeader title="Analytics" description="Patterns behind the numbers." />
       <EmptyState
-        title="Analytics arrives in phase 9"
-        description="Chart container, axis and tooltip configuration are already standardised."
+        title="Not enough data to analyse yet"
+        description="Once a few weeks of transactions are recorded, category and trend analysis appears here."
+        compact
       />
     </>
   );

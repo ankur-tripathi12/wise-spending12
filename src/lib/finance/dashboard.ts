@@ -74,8 +74,9 @@ function cumulativeByDay(transactions: TransactionView[], days: number): number[
 
 /**
  * Cumulative spend through the selected month, with the previous month drawn
- * alongside for context. The current line stops at today for an ongoing month
- * so it never looks like spending flat-lined.
+ * alongside for context. For an ongoing month both lines stop at today, so the
+ * comparison always covers the same elapsed days (e.g. Aug 1–8 vs Jul 1–8)
+ * rather than a partial month against a full one.
  */
 export function spendProgression(
   transactions: TransactionView[],
@@ -89,15 +90,16 @@ export function spendProgression(
   const lastDayWithData = isOngoing ? Math.min(today.getDate(), days) : days;
 
   const current = cumulativeByDay(transactions, days);
-  const previous = cumulativeByDay(previousTransactions, daysInMonth(month === 1 ? 12 : month - 1, month === 1 ? year - 1 : year));
+  const previousDays = daysInMonth(month === 1 ? 12 : month - 1, month === 1 ? year - 1 : year);
+  const previous = cumulativeByDay(previousTransactions, previousDays);
 
   const points: SpendPoint[] = [];
-  for (let day = 1; day <= days; day += 1) {
+  for (let day = 1; day <= lastDayWithData; day += 1) {
     points.push({
       day,
       label: String(day),
-      current: day <= lastDayWithData ? (current[day] ?? 0) : null,
-      previous: previous[day] ?? previous[previous.length - 1] ?? null,
+      current: current[day] ?? 0,
+      previous: day <= previousDays ? (previous[day] ?? 0) : null,
     });
   }
   return points;

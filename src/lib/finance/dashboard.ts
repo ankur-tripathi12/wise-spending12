@@ -45,6 +45,23 @@ export function percentChange(current: number, previous: number): number | null 
   return ((current - previous) / previous) * 100;
 }
 
+/**
+ * Restricts a month's transactions to the days already elapsed. Comparing a
+ * month-to-date figure against a full previous month (or the reverse) would
+ * overstate every change, so both sides of a comparison pass through this.
+ */
+export function withinElapsedWindow(
+  transactions: TransactionView[],
+  month: number,
+  year: number,
+  today = new Date(),
+): TransactionView[] {
+  const isOngoing = today.getMonth() + 1 === month && today.getFullYear() === year;
+  if (!isOngoing) return transactions;
+  const elapsed = Math.min(today.getDate(), daysInMonth(month, year));
+  return transactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsed);
+}
+
 export interface SpendPoint {
   day: number;
   label: string;

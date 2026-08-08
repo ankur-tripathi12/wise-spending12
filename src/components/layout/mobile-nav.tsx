@@ -15,9 +15,7 @@ export function MobileNav() {
 
   return (
     <>
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="grid grid-cols-5">
           {MOBILE_NAV.map((item) => {
             const active = isActive(item.to);

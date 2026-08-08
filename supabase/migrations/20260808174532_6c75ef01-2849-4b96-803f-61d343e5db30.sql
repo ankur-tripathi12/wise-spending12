@@ -1,0 +1,1 @@
+delete from auth.users where email in ('sw.audit11@gmail.com', 'sw.phase11@gmail.com');

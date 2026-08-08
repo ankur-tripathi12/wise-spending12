@@ -273,12 +273,7 @@ export function TransactionFormSheet({
             <Button type="submit" size="sm" disabled={save.isPending} className="flex-1">
               {save.isPending ? "Saving…" : editing ? "Save changes" : "Add transaction"}
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
           </div>

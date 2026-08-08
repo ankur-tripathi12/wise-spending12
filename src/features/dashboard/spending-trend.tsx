@@ -50,11 +50,19 @@ export function SpendingTrend({
       emptyMessage="No expenses recorded for this month yet."
       height={260}
     >
-      <figure className="size-full" aria-label={`Cumulative spending by day, reaching ${formatCurrency(total, currency)}`}>
+      <figure
+        className="size-full"
+        aria-label={`Cumulative spending by day, reaching ${formatCurrency(total, currency)}`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 4, right: 8, bottom: 0, left: 4 }}>
             <CartesianGrid stroke="var(--color-border)" vertical={false} />
-            <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={24} {...chartAxisProps} />
+            <XAxis
+              dataKey="label"
+              interval="preserveStartEnd"
+              minTickGap={24}
+              {...chartAxisProps}
+            />
             <YAxis
               width={56}
               tickFormatter={(value: number) => formatCurrency(value, currency, { compact: true })}

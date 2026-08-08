@@ -14,8 +14,9 @@ export function ErrorState({
 }) {
   return (
     <div
+      role="alert"
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-md border border-border bg-negative-subtle/50 p-8 text-center",
+        "flex flex-col items-start gap-1 rounded-md border border-border bg-negative-subtle/50 p-5 text-left",
         className,
       )}
     >
@@ -30,7 +31,11 @@ export function ErrorState({
   );
 }
 
-export function InlineFieldError({ message }: { message?: string | undefined }) {
+export function InlineFieldError({ message, id }: { message?: string | undefined; id?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-xs text-negative">{message}</p>;
+  return (
+    <p id={id} role="alert" className="mt-1 text-xs text-negative">
+      {message}
+    </p>
+  );
 }

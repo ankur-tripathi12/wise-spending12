@@ -10,7 +10,7 @@ function NavLink({
 }: {
   to: string;
   label: string;
-  icon: typeof PRIMARY_NAV[number]["icon"];
+  icon: (typeof PRIMARY_NAV)[number]["icon"];
   active: boolean;
 }) {
   return (

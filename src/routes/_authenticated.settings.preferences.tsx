@@ -42,7 +42,7 @@ function PreferencesSettings() {
               { currency },
               {
                 onSuccess: () => toast.success("Currency updated"),
-                onError: (error) => toast.error(error.message),
+                onError: () => toast.error("Couldn't save your changes. Please try again."),
               },
             )
           }

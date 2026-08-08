@@ -14,6 +14,7 @@ import {
   categoryBreakdown,
   spendProgression,
   summarize,
+  withinElapsedWindow,
 } from "@/lib/finance/dashboard";
 import { monthLabel, previousMonth } from "@/lib/format";
 import { FinancialSummary } from "@/features/dashboard/financial-summary";
@@ -58,12 +59,13 @@ function DashboardPage() {
   const prior = useTransactions(previous.month, previous.year);
   const budgets = useBudgets(month, year);
 
-  const transactions = current.data ?? [];
-  const previousTransactions = prior.data ?? [];
+  const transactions = useMemo(() => current.data ?? [], [current.data]);
+  const previousTransactions = useMemo(() => prior.data ?? [], [prior.data]);
 
   // A partial current month must only ever be compared with the same elapsed
   // days of the previous month.
-  const now = new Date();
+  // Stable for the lifetime of the view so memoised maths is not redone per render.
+  const now = useMemo(() => new Date(), []);
   const daysInSelected = new Date(year, month, 0).getDate();
   const isOngoing = now.getMonth() + 1 === month && now.getFullYear() === year;
   const elapsedDays = isOngoing ? Math.min(now.getDate(), daysInSelected) : daysInSelected;
@@ -75,11 +77,8 @@ function DashboardPage() {
     const summary = summarize(transactions);
     return {
       summary,
-      previousSummary: summarize(
-        isOngoing
-          ? previousTransactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsedDays)
-          : previousTransactions,
-      ),
+      previousSummary: summarize(withinElapsedWindow(previousTransactions, month, year, now)),
+      comparableSummary: summarize(withinElapsedWindow(transactions, month, year, now)),
       points: spendProgression(transactions, previousTransactions, month, year),
       slices: categoryBreakdown(transactions),
       budgets: budgetRows(budgets.data ?? [], transactions),
@@ -93,7 +92,17 @@ function DashboardPage() {
         max: 4,
       }),
     };
-  }, [transactions, previousTransactions, budgets.data, currency, month, year, isOngoing, elapsedDays]);
+  }, [
+    transactions,
+    previousTransactions,
+    budgets.data,
+    currency,
+    month,
+    year,
+    isOngoing,
+    elapsedDays,
+    now,
+  ]);
 
   const firstName = (profile?.name ?? "").trim().split(" ")[0];
   const loading = current.isPending || prior.isPending;
@@ -144,6 +153,7 @@ function DashboardPage() {
             <FinancialSummary
               summary={view.summary}
               previous={view.previousSummary}
+              comparable={view.comparableSummary}
               currency={currency}
               previousMonth={previous}
               comparisonLabel={comparisonLabel}
@@ -166,11 +176,7 @@ function DashboardPage() {
 
           <Section>
             <div className="grid gap-4 lg:grid-cols-2">
-              <BudgetStatus
-                rows={view.budgets}
-                currency={currency}
-                loading={budgets.isPending}
-              />
+              <BudgetStatus rows={view.budgets} currency={currency} loading={budgets.isPending} />
               <ImportantInsights insights={view.insights} loading={false} />
             </div>
           </Section>

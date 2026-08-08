@@ -9,28 +9,35 @@ import { monthLabel } from "@/lib/format";
 export function FinancialSummary({
   summary,
   previous,
+  comparable,
   currency,
   previousMonth,
   comparisonLabel,
 }: {
   summary: MonthSummary;
   previous: MonthSummary;
+  /**
+   * The selected month restricted to the same window `previous` covers. Deltas
+   * use it so a month-to-date figure is never compared against a wider window.
+   */
+  comparable?: MonthSummary;
   currency: string;
   previousMonth: { month: number; year: number };
   /** Describes the window the previous figures cover, e.g. "Jul 2026 1-8". */
   comparisonLabel?: string;
 }) {
   const hasPrevious = previous.income > 0 || previous.expenses > 0;
+  const current = comparable ?? summary;
   const hint = hasPrevious
     ? `vs ${comparisonLabel ?? monthLabel(previousMonth.month, previousMonth.year)}`
     : undefined;
-  const incomeDelta = hasPrevious ? percentChange(summary.income, previous.income) : null;
-  const expenseDelta = hasPrevious ? percentChange(summary.expenses, previous.expenses) : null;
+  const incomeDelta = hasPrevious ? percentChange(current.income, previous.income) : null;
+  const expenseDelta = hasPrevious ? percentChange(current.expenses, previous.expenses) : null;
   const savingsDelta =
-    hasPrevious && previous.savings > 0 ? percentChange(summary.savings, previous.savings) : null;
+    hasPrevious && previous.savings > 0 ? percentChange(current.savings, previous.savings) : null;
   const rateDelta =
-    summary.savingsRate !== null && previous.savingsRate !== null
-      ? summary.savingsRate - previous.savingsRate
+    current.savingsRate !== null && previous.savingsRate !== null
+      ? current.savingsRate - previous.savingsRate
       : null;
 
   return (

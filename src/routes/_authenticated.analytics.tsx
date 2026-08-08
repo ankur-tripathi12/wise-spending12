@@ -13,6 +13,7 @@ import {
   categoryBreakdown,
   spendProgression,
   summarize,
+  withinElapsedWindow,
 } from "@/lib/finance/dashboard";
 import { categoryTotals, largestExpenses, spendingPatterns } from "@/lib/finance/analytics";
 import { monthLabel, previousMonth } from "@/lib/format";
@@ -55,12 +56,13 @@ function AnalyticsPage() {
   const budgets = useBudgets(month, year);
   const history = useMonthlyHistory(month, year, 6);
 
-  const transactions = current.data ?? [];
-  const previousTransactions = prior.data ?? [];
+  const transactions = useMemo(() => current.data ?? [], [current.data]);
+  const previousTransactions = useMemo(() => prior.data ?? [], [prior.data]);
 
   // A partial month is only ever compared with the same elapsed days of the
   // previous month, exactly as the dashboard does.
-  const now = new Date();
+  // Stable for the lifetime of the view so memoised maths is not redone per render.
+  const now = useMemo(() => new Date(), []);
   const daysInSelected = new Date(year, month, 0).getDate();
   const isOngoing = now.getMonth() + 1 === month && now.getFullYear() === year;
   const elapsedDays = isOngoing ? Math.min(now.getDate(), daysInSelected) : daysInSelected;
@@ -71,11 +73,8 @@ function AnalyticsPage() {
   const view = useMemo(
     () => ({
       summary: summarize(transactions),
-      previousSummary: summarize(
-        isOngoing
-          ? previousTransactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsedDays)
-          : previousTransactions,
-      ),
+      previousSummary: summarize(withinElapsedWindow(previousTransactions, month, year, now)),
+      comparableSummary: summarize(withinElapsedWindow(transactions, month, year, now)),
       points: spendProgression(transactions, previousTransactions, month, year),
       slices: categoryBreakdown(transactions, 6),
       categories: categoryTotals(transactions),
@@ -92,6 +91,7 @@ function AnalyticsPage() {
       year,
       isOngoing,
       elapsedDays,
+      now,
     ],
   );
 
@@ -140,6 +140,7 @@ function AnalyticsPage() {
             <FinancialSummary
               summary={view.summary}
               previous={view.previousSummary}
+              comparable={view.comparableSummary}
               currency={currency}
               previousMonth={previous}
               comparisonLabel={comparisonLabel}

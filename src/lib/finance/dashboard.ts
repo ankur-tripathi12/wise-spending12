@@ -45,6 +45,23 @@ export function percentChange(current: number, previous: number): number | null 
   return ((current - previous) / previous) * 100;
 }
 
+/**
+ * Restricts a month's transactions to the days already elapsed. Comparing a
+ * month-to-date figure against a full previous month (or the reverse) would
+ * overstate every change, so both sides of a comparison pass through this.
+ */
+export function withinElapsedWindow(
+  transactions: TransactionView[],
+  month: number,
+  year: number,
+  today = new Date(),
+): TransactionView[] {
+  const isOngoing = today.getMonth() + 1 === month && today.getFullYear() === year;
+  if (!isOngoing) return transactions;
+  const elapsed = Math.min(today.getDate(), daysInMonth(month, year));
+  return transactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsed);
+}
+
 export interface SpendPoint {
   day: number;
   label: string;
@@ -112,10 +129,7 @@ export interface CategorySlice {
 }
 
 /** Largest expense categories, with the tail folded into a single "Other". */
-export function categoryBreakdown(
-  transactions: TransactionView[],
-  limit = 5,
-): CategorySlice[] {
+export function categoryBreakdown(transactions: TransactionView[], limit = 5): CategorySlice[] {
   const totals = new Map<string, number>();
   let grand = 0;
   for (const t of transactions) {
@@ -222,6 +236,8 @@ export function buildInsights({
 
   const summary = summarize(transactions);
   const isOngoing = today.getMonth() + 1 === month && today.getFullYear() === year;
+  /** The selected month clipped to elapsed days, for like-for-like comparisons. */
+  const comparableCurrent = withinElapsedWindow(transactions, month, year, today);
   const totalDays = daysInMonth(month, year);
   const elapsedDays = isOngoing ? Math.min(today.getDate(), totalDays) : totalDays;
   /** Same elapsed window last month, so partial months compare fairly. */
@@ -235,9 +251,12 @@ export function buildInsights({
     const previousByCategory = new Map<string, number>();
     for (const t of comparablePrevious) {
       if (t.type !== "EXPENSE") continue;
-      previousByCategory.set(t.categoryName, (previousByCategory.get(t.categoryName) ?? 0) + t.amount);
+      previousByCategory.set(
+        t.categoryName,
+        (previousByCategory.get(t.categoryName) ?? 0) + t.amount,
+      );
     }
-    for (const slice of categoryBreakdown(transactions, 8)) {
+    for (const slice of categoryBreakdown(comparableCurrent, 8)) {
       if (slice.name === "Other") continue;
       const previous = previousByCategory.get(slice.name);
       if (!previous || previous < 500) continue;
@@ -255,13 +274,17 @@ export function buildInsights({
 
   // 3. Total spending against the comparable window last month.
   const previousComparableSummary = summarize(comparablePrevious);
-  if (summary.expenses > 0 && previousComparableSummary.expenses > 0) {
-    const change = percentChange(summary.expenses, previousComparableSummary.expenses);
+  const currentComparableSummary = summarize(comparableCurrent);
+  if (currentComparableSummary.expenses > 0 && previousComparableSummary.expenses > 0) {
+    const change = percentChange(
+      currentComparableSummary.expenses,
+      previousComparableSummary.expenses,
+    );
     if (change !== null && Math.abs(change) >= 10) {
       candidates.push({
         id: "total-spend-change",
         headline: `Total spending is ${formatPercent(Math.abs(change))} ${change > 0 ? "higher" : "lower"} than last month.`,
-        detail: `${formatCurrency(summary.expenses, currency)} vs ${formatCurrency(previousComparableSummary.expenses, currency)}${sameWindow}.`,
+        detail: `${formatCurrency(currentComparableSummary.expenses, currency)} vs ${formatCurrency(previousComparableSummary.expenses, currency)}${sameWindow}.`,
         severity: change > 0 ? "warning" : "info",
         weight: 55 + Math.min(Math.abs(change), 200) / 10,
       });
@@ -269,26 +292,31 @@ export function buildInsights({
   }
 
   // 4. Average daily spend, once there is enough of the month to average over.
-  if (summary.expenses > 0 && elapsedDays >= 5) {
+  if (currentComparableSummary.expenses > 0 && elapsedDays >= 5) {
     candidates.push({
       id: "avg-daily",
-      headline: `Your average daily spending is ${formatCurrency(summary.expenses / elapsedDays, currency)}.`,
-      detail: `${formatCurrency(summary.expenses, currency)} across ${elapsedDays} days.`,
+      headline: `Your average daily spending is ${formatCurrency(currentComparableSummary.expenses / elapsedDays, currency)}.`,
+      detail: `${formatCurrency(currentComparableSummary.expenses, currency)} across ${elapsedDays} days.`,
       severity: "info",
       weight: 20,
     });
   }
 
   // 5. Month-end forecast — only mid-month, where a projection is meaningful.
-  if (isOngoing && summary.expenses > 0 && elapsedDays >= 5 && elapsedDays < totalDays) {
-    const projected = (summary.expenses / elapsedDays) * totalDays;
+  if (
+    isOngoing &&
+    currentComparableSummary.expenses > 0 &&
+    elapsedDays >= 5 &&
+    elapsedDays < totalDays
+  ) {
+    const projected = (currentComparableSummary.expenses / elapsedDays) * totalDays;
     const overIncome = summary.income > 0 && projected > summary.income;
     candidates.push({
       id: "forecast",
       headline: `At this pace you'll spend about ${formatCurrency(projected, currency)} by month end.`,
       detail: overIncome
         ? `That's more than the ${formatCurrency(summary.income, currency)} you've recorded as income.`
-        : `Based on ${formatCurrency(summary.expenses, currency)} over the first ${elapsedDays} days.`,
+        : `Based on ${formatCurrency(currentComparableSummary.expenses, currency)} over the first ${elapsedDays} days.`,
       severity: overIncome ? "warning" : "info",
       weight: overIncome ? 70 : 35,
     });
@@ -313,7 +341,8 @@ export function buildInsights({
     const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
     const largest = sorted[0]!;
     const rest = sorted.slice(1);
-    const median = rest.map((t) => t.amount).sort((a, b) => a - b)[Math.floor(rest.length / 2)] ?? 0;
+    const median =
+      rest.map((t) => t.amount).sort((a, b) => a - b)[Math.floor(rest.length / 2)] ?? 0;
     // A recurring charge of the same size last month isn't unusual (rent, EMIs).
     const recurring = previousTransactions.some(
       (t) =>
@@ -343,14 +372,15 @@ export function buildInsights({
       });
     } else {
       const change =
-        previousComparableSummary.savingsRate !== null
-          ? summary.savingsRate - previousComparableSummary.savingsRate
+        previousComparableSummary.savingsRate !== null &&
+        currentComparableSummary.savingsRate !== null
+          ? currentComparableSummary.savingsRate - previousComparableSummary.savingsRate
           : null;
       if (change !== null && Math.abs(change) >= 3) {
         candidates.push({
           id: "savings-rate-shift",
           headline: `Your savings rate is ${formatPercent(Math.abs(change), 1)} ${change > 0 ? "up" : "down"} on last month.`,
-          detail: `${formatPercent(summary.savingsRate, 1)} vs ${formatPercent(previousComparableSummary.savingsRate ?? 0, 1)}${sameWindow}.`,
+          detail: `${formatPercent(currentComparableSummary.savingsRate ?? 0, 1)} vs ${formatPercent(previousComparableSummary.savingsRate ?? 0, 1)}${sameWindow}.`,
           severity: "info",
           weight: 30,
         });

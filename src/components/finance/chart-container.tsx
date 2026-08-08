@@ -45,11 +45,7 @@ export function ChartContainer({
       </div>
       <div
         className={cn("w-full", fluidOnMobile && "sm:h-[var(--chart-height)]")}
-        style={
-          fluidOnMobile
-            ? ({ "--chart-height": `${height}px` } as CSSProperties)
-            : { height }
-        }
+        style={fluidOnMobile ? ({ "--chart-height": `${height}px` } as CSSProperties) : { height }}
       >
         {loading ? (
           <Skeleton className="size-full rounded-md" />

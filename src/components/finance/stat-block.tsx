@@ -1,0 +1,63 @@
+import { formatCurrency, formatPercent } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+
+export function StatBlock({
+  label,
+  value,
+  currency,
+  delta,
+  deltaGoodWhen = "down",
+  hint,
+  tone = "neutral",
+  className,
+}: {
+  label: string;
+  value: number;
+  currency: string;
+  delta?: number | null;
+  deltaGoodWhen?: "up" | "down";
+  hint?: string;
+  tone?: "neutral" | "positive" | "negative";
+  className?: string;
+}) {
+  const hasDelta = typeof delta === "number" && Number.isFinite(delta);
+  const good = hasDelta
+    ? deltaGoodWhen === "up"
+      ? (delta as number) >= 0
+      : (delta as number) <= 0
+    : true;
+
+  return (
+    <div className={cn("py-1", className)}>
+      <p className="text-xs font-medium uppercase tracking-wide text-subtle-foreground">{label}</p>
+      <p
+        className={cn(
+          "mt-1.5 text-2xl font-semibold tabular tracking-tight",
+          tone === "positive" && "text-positive",
+          tone === "negative" && "text-negative",
+        )}
+      >
+        {formatCurrency(value, currency)}
+      </p>
+      <div className="mt-1 flex items-center gap-1.5 text-xs">
+        {hasDelta ? (
+          <span
+            className={cn(
+              "inline-flex items-center gap-0.5 tabular",
+              good ? "text-positive" : "text-negative",
+            )}
+          >
+            {(delta as number) >= 0 ? (
+              <ArrowUpRight className="size-3.5" />
+            ) : (
+              <ArrowDownRight className="size-3.5" />
+            )}
+            {formatPercent(Math.abs(delta as number))}
+          </span>
+        ) : null}
+        {hint ? <span className="text-muted-foreground">{hint}</span> : null}
+      </div>
+    </div>
+  );
+}

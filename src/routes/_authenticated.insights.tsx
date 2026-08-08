@@ -26,8 +26,9 @@ function InsightsPage() {
     <>
       <PageHeader title="Insights" description="What changed, and what needs attention." />
       <EmptyState
-        title="Insights arrive in phase 10"
-        description="Insight rules are computed from transaction and budget data — no generic advice."
+        title="Nothing stands out yet"
+        description="Insights appear once there is enough recorded activity to compare against."
+        compact
       />
     </>
   );

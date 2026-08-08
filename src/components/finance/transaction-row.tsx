@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { AmountText } from "./amount-text";
 import { CategoryBadge } from "./category-badge";
 import { formatDate } from "@/lib/format";
@@ -12,23 +13,31 @@ export interface TransactionView extends Transaction {
 const methodLabel = (method: PaymentMethod) =>
   PAYMENT_METHODS.find((m) => m.value === method)?.label ?? "Other";
 
+export interface RowActions {
+  onEdit?: (transaction: TransactionView) => void;
+  onDelete?: (transaction: TransactionView) => void;
+}
+
 /** Desktop table row. */
 export function TransactionRow({
   transaction,
   currency,
   onSelect,
+  onEdit,
+  onDelete,
 }: {
   transaction: TransactionView;
   currency: string;
   onSelect?: (transaction: TransactionView) => void;
-}) {
+} & RowActions) {
   const signed = transaction.type === "INCOME" ? transaction.amount : -transaction.amount;
+  const hasActions = Boolean(onEdit || onDelete);
 
   return (
     <tr
       onClick={onSelect ? () => onSelect(transaction) : undefined}
       className={cn(
-        "border-b border-border last:border-0",
+        "group border-b border-border last:border-0",
         onSelect && "cursor-pointer transition-colors hover:bg-elevated",
       )}
     >
@@ -46,7 +55,40 @@ export function TransactionRow({
       </td>
       <td className="py-3 text-right text-sm font-medium">
         <AmountText value={signed} currency={currency} signed decimals />
+        <span className="sr-only">{transaction.type === "INCOME" ? " income" : " expense"}</span>
       </td>
+      {hasActions ? (
+        <td className="py-3 pl-3">
+          <div className="flex items-center justify-end gap-1">
+            {onEdit ? (
+              <button
+                type="button"
+                aria-label={`Edit ${transaction.description || transaction.categoryName}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onEdit(transaction);
+                }}
+                className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <Pencil className="size-3.5" />
+              </button>
+            ) : null}
+            {onDelete ? (
+              <button
+                type="button"
+                aria-label={`Delete ${transaction.description || transaction.categoryName}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onDelete(transaction);
+                }}
+                className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-negative-subtle hover:text-negative"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            ) : null}
+          </div>
+        </td>
+      ) : null}
     </tr>
   );
 }
@@ -77,6 +119,8 @@ export function TransactionListItem({
           <span className="tabular">{formatDate(transaction.date)}</span>
           <span className="text-subtle-foreground">·</span>
           <span className="truncate">{transaction.categoryName}</span>
+          <span className="text-subtle-foreground">·</span>
+          <span className="shrink-0">{methodLabel(transaction.payment_method)}</span>
         </p>
       </div>
       <AmountText value={signed} currency={currency} signed className="text-sm font-medium" />

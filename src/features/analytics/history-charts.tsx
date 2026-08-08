@@ -121,7 +121,12 @@ export function MonthlySpending({
               {...chartTooltipStyle}
               formatter={(value: number) => [formatCurrency(value, currency), "Expenses"]}
             />
-            <Bar dataKey="expenses" name="Expenses" fill="var(--color-primary)" radius={[2, 2, 0, 0]} />
+            <Bar
+              dataKey="expenses"
+              name="Expenses"
+              fill="var(--color-primary)"
+              radius={[2, 2, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       </figure>

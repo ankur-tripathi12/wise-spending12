@@ -113,13 +113,7 @@ export function BudgetVsActual({
 }
 
 /** Factual, descriptive patterns — recommendations stay in Insights. */
-export function SpendingPatterns({
-  patterns,
-  loading,
-}: {
-  patterns: Pattern[];
-  loading: boolean;
-}) {
+export function SpendingPatterns({ patterns, loading }: { patterns: Pattern[]; loading: boolean }) {
   return (
     <Panel>
       <h3 className="text-sm font-semibold tracking-tight">Spending patterns</h3>

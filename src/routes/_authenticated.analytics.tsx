@@ -14,11 +14,7 @@ import {
   spendProgression,
   summarize,
 } from "@/lib/finance/dashboard";
-import {
-  categoryTotals,
-  largestExpenses,
-  spendingPatterns,
-} from "@/lib/finance/analytics";
+import { categoryTotals, largestExpenses, spendingPatterns } from "@/lib/finance/analytics";
 import { monthLabel, previousMonth } from "@/lib/format";
 import { FinancialSummary } from "@/features/dashboard/financial-summary";
 import { SpendingTrend } from "@/features/dashboard/spending-trend";
@@ -87,7 +83,16 @@ function AnalyticsPage() {
       patterns: spendingPatterns({ transactions, currency, month, year }),
       largest: largestExpenses(transactions, 5),
     }),
-    [transactions, previousTransactions, budgets.data, currency, month, year, isOngoing, elapsedDays],
+    [
+      transactions,
+      previousTransactions,
+      budgets.data,
+      currency,
+      month,
+      year,
+      isOngoing,
+      elapsedDays,
+    ],
   );
 
   const loading = current.isPending || prior.isPending;
@@ -176,16 +181,8 @@ function AnalyticsPage() {
 
           <Section>
             <div className="grid gap-4 lg:grid-cols-2">
-              <BudgetVsActual
-                rows={view.budgets}
-                currency={currency}
-                loading={budgets.isPending}
-              />
-              <TopCategories
-                categories={view.categories}
-                currency={currency}
-                loading={false}
-              />
+              <BudgetVsActual rows={view.budgets} currency={currency} loading={budgets.isPending} />
+              <TopCategories categories={view.categories} currency={currency} loading={false} />
             </div>
           </Section>
 

@@ -6,7 +6,6 @@ import type { Budget, Category, PaymentMethod, TransactionType } from "@/lib/fin
 import { monthlyTotals, type MonthlyTotal } from "@/lib/finance/analytics";
 import { monthRange } from "@/lib/format";
 
-
 const UNCATEGORISED = "Uncategorised";
 
 interface TransactionRowShape {
@@ -118,7 +117,6 @@ export function useMonthlyHistory(month: number, year: number, months = 6) {
 }
 
 export function useCategories() {
-
   return useQuery({
     queryKey: ["categories"],
     queryFn: async (): Promise<Category[]> => {

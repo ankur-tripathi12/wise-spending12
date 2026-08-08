@@ -1,0 +1,73 @@
+import { StatBlock } from "@/components/finance/stat-block";
+import { percentChange, type MonthSummary } from "@/lib/finance/dashboard";
+import { monthLabel } from "@/lib/format";
+
+/**
+ * The four figures that answer "what happened to my money this month".
+ * Comparisons only appear when the previous month has data to compare against.
+ */
+export function FinancialSummary({
+  summary,
+  previous,
+  currency,
+  previousMonth,
+}: {
+  summary: MonthSummary;
+  previous: MonthSummary;
+  currency: string;
+  previousMonth: { month: number; year: number };
+}) {
+  const hasPrevious = previous.income > 0 || previous.expenses > 0;
+  const hint = hasPrevious ? `vs ${monthLabel(previousMonth.month, previousMonth.year)}` : undefined;
+  const incomeDelta = hasPrevious ? percentChange(summary.income, previous.income) : null;
+  const expenseDelta = hasPrevious ? percentChange(summary.expenses, previous.expenses) : null;
+  const savingsDelta =
+    hasPrevious && previous.savings > 0 ? percentChange(summary.savings, previous.savings) : null;
+  const rateDelta =
+    summary.savingsRate !== null && previous.savingsRate !== null
+      ? summary.savingsRate - previous.savingsRate
+      : null;
+
+  return (
+    <div className="grid gap-6 border-b border-border pb-6 sm:grid-cols-2 lg:grid-cols-4">
+      <StatBlock
+        label="Income"
+        value={summary.income}
+        currency={currency}
+        delta={incomeDelta}
+        deltaGoodWhen="up"
+        {...(incomeDelta !== null && hint ? { hint } : {})}
+      />
+      <StatBlock
+        label="Expenses"
+        value={summary.expenses}
+        currency={currency}
+        delta={expenseDelta}
+        deltaGoodWhen="down"
+        {...(expenseDelta !== null && hint ? { hint } : {})}
+      />
+      <StatBlock
+        label="Savings"
+        value={summary.savings}
+        currency={currency}
+        tone={summary.savings < 0 ? "negative" : "neutral"}
+        delta={savingsDelta}
+        deltaGoodWhen="up"
+        {...(savingsDelta !== null && hint ? { hint } : {})}
+      />
+      <StatBlock
+        label="Savings rate"
+        value={summary.savingsRate}
+        format="percent"
+        currency={currency}
+        delta={rateDelta}
+        deltaGoodWhen="up"
+        {...(summary.savingsRate === null
+          ? { hint: "No income recorded" }
+          : rateDelta !== null && hint
+            ? { hint }
+            : {})}
+      />
+    </div>
+  );
+}

@@ -11,14 +11,19 @@ export function FinancialSummary({
   previous,
   currency,
   previousMonth,
+  comparisonLabel,
 }: {
   summary: MonthSummary;
   previous: MonthSummary;
   currency: string;
   previousMonth: { month: number; year: number };
+  /** Describes the window the previous figures cover, e.g. "Jul 2026 1-8". */
+  comparisonLabel?: string;
 }) {
   const hasPrevious = previous.income > 0 || previous.expenses > 0;
-  const hint = hasPrevious ? `vs ${monthLabel(previousMonth.month, previousMonth.year)}` : undefined;
+  const hint = hasPrevious
+    ? `vs ${comparisonLabel ?? monthLabel(previousMonth.month, previousMonth.year)}`
+    : undefined;
   const incomeDelta = hasPrevious ? percentChange(summary.income, previous.income) : null;
   const expenseDelta = hasPrevious ? percentChange(summary.expenses, previous.expenses) : null;
   const savingsDelta =

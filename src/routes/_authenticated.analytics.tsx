@@ -72,9 +72,7 @@ function AnalyticsPage() {
   const view = useMemo(
     () => ({
       summary: summarize(transactions),
-      previousSummary: summarize(
-        withinElapsedWindow(previousTransactions, month, year, now),
-      ),
+      previousSummary: summarize(withinElapsedWindow(previousTransactions, month, year, now)),
       comparableSummary: summarize(withinElapsedWindow(transactions, month, year, now)),
       points: spendProgression(transactions, previousTransactions, month, year),
       slices: categoryBreakdown(transactions, 6),
@@ -140,7 +138,7 @@ function AnalyticsPage() {
             <FinancialSummary
               summary={view.summary}
               previous={view.previousSummary}
-          comparable={view.comparableSummary}
+              comparable={view.comparableSummary}
               currency={currency}
               previousMonth={previous}
               comparisonLabel={comparisonLabel}

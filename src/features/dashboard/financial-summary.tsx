@@ -40,7 +40,6 @@ export function FinancialSummary({
       ? current.savingsRate - previous.savingsRate
       : null;
 
-
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-6 sm:gap-6 lg:grid-cols-4">
       <StatBlock

@@ -303,15 +303,20 @@ export function buildInsights({
   }
 
   // 5. Month-end forecast — only mid-month, where a projection is meaningful.
-  if (isOngoing && summary.expenses > 0 && elapsedDays >= 5 && elapsedDays < totalDays) {
-    const projected = (summary.expenses / elapsedDays) * totalDays;
+  if (
+    isOngoing &&
+    currentComparableSummary.expenses > 0 &&
+    elapsedDays >= 5 &&
+    elapsedDays < totalDays
+  ) {
+    const projected = (currentComparableSummary.expenses / elapsedDays) * totalDays;
     const overIncome = summary.income > 0 && projected > summary.income;
     candidates.push({
       id: "forecast",
       headline: `At this pace you'll spend about ${formatCurrency(projected, currency)} by month end.`,
       detail: overIncome
         ? `That's more than the ${formatCurrency(summary.income, currency)} you've recorded as income.`
-        : `Based on ${formatCurrency(summary.expenses, currency)} over the first ${elapsedDays} days.`,
+        : `Based on ${formatCurrency(currentComparableSummary.expenses, currency)} over the first ${elapsedDays} days.`,
       severity: overIncome ? "warning" : "info",
       weight: overIncome ? 70 : 35,
     });

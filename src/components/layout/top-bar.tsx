@@ -13,7 +13,11 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 
-export function TopBar({ onAddTransaction }: { onAddTransaction?: () => void }) {
+export function TopBar({
+  onAddTransaction,
+}: {
+  onAddTransaction?: (() => void) | undefined;
+}) {
   const { user, signOut } = useAuth();
   const { data: profile } = useProfile();
   const name = profile?.name?.trim() || user?.email?.split("@")[0] || "Account";

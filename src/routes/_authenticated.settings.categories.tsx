@@ -142,7 +142,11 @@ function CategoriesSettings() {
           Categories organise every transaction and budget. A category in use can be renamed, but
           not deleted.
         </p>
-        <Button size="sm" onClick={() => setDraft({ name: "", type: "EXPENSE" })} className="gap-1.5">
+        <Button
+          size="sm"
+          onClick={() => setDraft({ name: "", type: "EXPENSE" })}
+          className="gap-1.5"
+        >
           <Plus className="size-4" /> Add category
         </Button>
       </div>

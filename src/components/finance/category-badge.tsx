@@ -1,12 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export function CategoryBadge({
-  name,
-  className,
-}: {
-  name: string;
-  className?: string;
-}) {
+export function CategoryBadge({ name, className }: { name: string; className?: string }) {
   return (
     <span
       className={cn(

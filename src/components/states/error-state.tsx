@@ -31,13 +31,7 @@ export function ErrorState({
   );
 }
 
-export function InlineFieldError({
-  message,
-  id,
-}: {
-  message?: string | undefined;
-  id?: string;
-}) {
+export function InlineFieldError({ message, id }: { message?: string | undefined; id?: string }) {
   if (!message) return null;
   return (
     <p id={id} role="alert" className="mt-1 text-xs text-negative">

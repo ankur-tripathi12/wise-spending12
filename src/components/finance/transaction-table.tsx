@@ -51,9 +51,7 @@ export function TransactionTable({
   if (loading) return <LoadingRows rows={6} />;
 
   if (transactions.length === 0) {
-    return (
-      <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
-    );
+    return <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />;
   }
 
   const hasActions = Boolean(onEdit || onDelete);

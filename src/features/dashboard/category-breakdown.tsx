@@ -1,8 +1,5 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import {
-  ChartContainer,
-  chartTooltipStyle,
-} from "@/components/finance/chart-container";
+import { ChartContainer, chartTooltipStyle } from "@/components/finance/chart-container";
 import type { CategorySlice } from "@/lib/finance/dashboard";
 import { formatCurrency, formatPercent } from "@/lib/format";
 

@@ -112,9 +112,7 @@ export function TransactionListItem({
       className="flex w-full items-center justify-between gap-3 border-b border-border py-3 text-left last:border-0"
     >
       <div className="min-w-0">
-        <p className="truncate text-sm">
-          {transaction.description || transaction.categoryName}
-        </p>
+        <p className="truncate text-sm">{transaction.description || transaction.categoryName}</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="tabular">{formatDate(transaction.date)}</span>
           <span className="text-subtle-foreground">·</span>

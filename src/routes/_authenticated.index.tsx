@@ -93,7 +93,16 @@ function DashboardPage() {
         max: 4,
       }),
     };
-  }, [transactions, previousTransactions, budgets.data, currency, month, year, isOngoing, elapsedDays]);
+  }, [
+    transactions,
+    previousTransactions,
+    budgets.data,
+    currency,
+    month,
+    year,
+    isOngoing,
+    elapsedDays,
+  ]);
 
   const firstName = (profile?.name ?? "").trim().split(" ")[0];
   const loading = current.isPending || prior.isPending;
@@ -166,11 +175,7 @@ function DashboardPage() {
 
           <Section>
             <div className="grid gap-4 lg:grid-cols-2">
-              <BudgetStatus
-                rows={view.budgets}
-                currency={currency}
-                loading={budgets.isPending}
-              />
+              <BudgetStatus rows={view.budgets} currency={currency} loading={budgets.isPending} />
               <ImportantInsights insights={view.insights} loading={false} />
             </div>
           </Section>

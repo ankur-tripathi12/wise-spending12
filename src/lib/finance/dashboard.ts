@@ -112,10 +112,7 @@ export interface CategorySlice {
 }
 
 /** Largest expense categories, with the tail folded into a single "Other". */
-export function categoryBreakdown(
-  transactions: TransactionView[],
-  limit = 5,
-): CategorySlice[] {
+export function categoryBreakdown(transactions: TransactionView[], limit = 5): CategorySlice[] {
   const totals = new Map<string, number>();
   let grand = 0;
   for (const t of transactions) {
@@ -235,7 +232,10 @@ export function buildInsights({
     const previousByCategory = new Map<string, number>();
     for (const t of comparablePrevious) {
       if (t.type !== "EXPENSE") continue;
-      previousByCategory.set(t.categoryName, (previousByCategory.get(t.categoryName) ?? 0) + t.amount);
+      previousByCategory.set(
+        t.categoryName,
+        (previousByCategory.get(t.categoryName) ?? 0) + t.amount,
+      );
     }
     for (const slice of categoryBreakdown(transactions, 8)) {
       if (slice.name === "Other") continue;
@@ -313,7 +313,8 @@ export function buildInsights({
     const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
     const largest = sorted[0]!;
     const rest = sorted.slice(1);
-    const median = rest.map((t) => t.amount).sort((a, b) => a - b)[Math.floor(rest.length / 2)] ?? 0;
+    const median =
+      rest.map((t) => t.amount).sort((a, b) => a - b)[Math.floor(rest.length / 2)] ?? 0;
     // A recurring charge of the same size last month isn't unusual (rent, EMIs).
     const recurring = previousTransactions.some(
       (t) =>

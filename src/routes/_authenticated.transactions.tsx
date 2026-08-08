@@ -88,8 +88,7 @@ function TransactionsPage() {
     const factor = sort.direction === "asc" ? 1 : -1;
     return [...rows].sort((a, b) => {
       if (sort.field === "amount") return (a.amount - b.amount) * factor;
-      if (sort.field === "category")
-        return a.categoryName.localeCompare(b.categoryName) * factor;
+      if (sort.field === "category") return a.categoryName.localeCompare(b.categoryName) * factor;
       const byDate = a.date.localeCompare(b.date);
       return (byDate !== 0 ? byDate : a.created_at.localeCompare(b.created_at)) * factor;
     });

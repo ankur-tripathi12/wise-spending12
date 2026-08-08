@@ -61,7 +61,7 @@ function cumulativeByDay(transactions: TransactionView[], days: number): number[
   for (const t of transactions) {
     if (t.type !== "EXPENSE") continue;
     const day = dayOf(t.date);
-    if (day >= 1 && day <= days) perDay[day] += t.amount;
+    if (day >= 1 && day <= days) perDay[day] = (perDay[day] ?? 0) + t.amount;
   }
   const cumulative = new Array<number>(days + 1).fill(0);
   let running = 0;

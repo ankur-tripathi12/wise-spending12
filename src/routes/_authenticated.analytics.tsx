@@ -13,6 +13,7 @@ import {
   categoryBreakdown,
   spendProgression,
   summarize,
+  withinElapsedWindow,
 } from "@/lib/finance/dashboard";
 import { categoryTotals, largestExpenses, spendingPatterns } from "@/lib/finance/analytics";
 import { monthLabel, previousMonth } from "@/lib/format";

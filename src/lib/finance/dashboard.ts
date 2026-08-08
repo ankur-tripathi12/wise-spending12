@@ -236,6 +236,8 @@ export function buildInsights({
 
   const summary = summarize(transactions);
   const isOngoing = today.getMonth() + 1 === month && today.getFullYear() === year;
+  /** The selected month clipped to elapsed days, for like-for-like comparisons. */
+  const comparableCurrent = withinElapsedWindow(transactions, month, year, today);
   const totalDays = daysInMonth(month, year);
   const elapsedDays = isOngoing ? Math.min(today.getDate(), totalDays) : totalDays;
   /** Same elapsed window last month, so partial months compare fairly. */
@@ -254,7 +256,7 @@ export function buildInsights({
         (previousByCategory.get(t.categoryName) ?? 0) + t.amount,
       );
     }
-    for (const slice of categoryBreakdown(transactions, 8)) {
+    for (const slice of categoryBreakdown(comparableCurrent, 8)) {
       if (slice.name === "Other") continue;
       const previous = previousByCategory.get(slice.name);
       if (!previous || previous < 500) continue;
@@ -272,8 +274,12 @@ export function buildInsights({
 
   // 3. Total spending against the comparable window last month.
   const previousComparableSummary = summarize(comparablePrevious);
-  if (summary.expenses > 0 && previousComparableSummary.expenses > 0) {
-    const change = percentChange(summary.expenses, previousComparableSummary.expenses);
+  const currentComparableSummary = summarize(comparableCurrent);
+  if (currentComparableSummary.expenses > 0 && previousComparableSummary.expenses > 0) {
+    const change = percentChange(
+      currentComparableSummary.expenses,
+      previousComparableSummary.expenses,
+    );
     if (change !== null && Math.abs(change) >= 10) {
       candidates.push({
         id: "total-spend-change",

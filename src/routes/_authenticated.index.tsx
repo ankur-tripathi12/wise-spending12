@@ -14,6 +14,7 @@ import {
   categoryBreakdown,
   spendProgression,
   summarize,
+  withinElapsedWindow,
 } from "@/lib/finance/dashboard";
 import { monthLabel, previousMonth } from "@/lib/format";
 import { FinancialSummary } from "@/features/dashboard/financial-summary";

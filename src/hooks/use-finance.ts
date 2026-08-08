@@ -3,7 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 import type { TransactionView } from "@/components/finance/transaction-row";
 import type { Budget, Category, PaymentMethod, TransactionType } from "@/lib/finance/types";
+import { monthlyTotals, type MonthlyTotal } from "@/lib/finance/analytics";
 import { monthRange } from "@/lib/format";
+
 
 const UNCATEGORISED = "Uncategorised";
 

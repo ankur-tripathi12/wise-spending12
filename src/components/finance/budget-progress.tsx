@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { budgetStatus } from "@/lib/finance/types";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -7,25 +8,41 @@ export function BudgetProgress({
   spent,
   limit,
   currency,
+  actions,
   className,
 }: {
   label: string;
   spent: number;
   limit: number;
   currency: string;
+  /** Optional row-level controls (edit / delete) rendered beside the label. */
+  actions?: ReactNode;
   className?: string;
 }) {
   const status = budgetStatus(spent, limit);
+  // The bar is capped at 100% even when the percentage in the text is higher.
   const ratio = limit > 0 ? Math.min(spent / limit, 1) : 0;
+  const difference = limit - spent;
+  const remainder =
+    limit <= 0
+      ? null
+      : difference > 0
+        ? `${formatCurrency(difference, currency)} remaining`
+        : difference < 0
+          ? `over by ${formatCurrency(-difference, currency)}`
+          : "budget fully used";
 
   return (
     <div className={cn("py-3", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="truncate text-sm font-medium">{label}</span>
-        <span className="text-sm tabular text-muted-foreground">
-          {formatCurrency(spent, currency)}
-          <span className="text-subtle-foreground"> / {formatCurrency(limit, currency)}</span>
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="text-sm tabular text-muted-foreground">
+            {formatCurrency(spent, currency)}
+            <span className="text-subtle-foreground"> / {formatCurrency(limit, currency)}</span>
+          </span>
+          {actions}
+        </div>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-sm bg-elevated">
         <div
@@ -47,7 +64,7 @@ export function BudgetProgress({
         )}
       >
         {limit > 0 ? `${formatPercent((spent / limit) * 100)} used` : "No budget set"}
-        {status === "over" ? ` · over by ${formatCurrency(spent - limit, currency)}` : ""}
+        {remainder ? ` · ${remainder}` : ""}
       </p>
     </div>
   );

@@ -67,10 +67,12 @@ export function useBudgets(month: number, year: number) {
         .eq("month", month)
         .eq("year", year);
       if (error) throw error;
-      return ((data ?? []) as unknown as (Omit<Budget, "amount"> & {
-        amount: number | string;
-        categories: { name: string } | null;
-      })[]).map((row) => ({
+      return (
+        (data ?? []) as unknown as (Omit<Budget, "amount"> & {
+          amount: number | string;
+          categories: { name: string } | null;
+        })[]
+      ).map((row) => ({
         id: row.id,
         user_id: row.user_id,
         category_id: row.category_id,
@@ -142,6 +144,52 @@ export function useDeleteTransaction() {
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("transactions").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export interface BudgetInput {
+  id?: string;
+  category_id: string;
+  amount: number;
+  month: number;
+  year: number;
+}
+
+/** Raised when the unique(user_id, category_id, month, year) constraint trips. */
+export class DuplicateBudgetError extends Error {
+  constructor() {
+    super("Duplicate budget");
+    this.name = "DuplicateBudgetError";
+  }
+}
+
+/** Create when no id is supplied, update when there is one. */
+export function useSaveBudget() {
+  const invalidate = useFinanceInvalidation();
+  return useMutation({
+    mutationFn: async ({ id, ...values }: BudgetInput) => {
+      if (id) {
+        const { error } = await supabase.from("budgets").update(values).eq("id", id);
+        if (error) throw error.code === "23505" ? new DuplicateBudgetError() : error;
+        return;
+      }
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Not signed in");
+      const { error } = await supabase.from("budgets").insert({ ...values, user_id: auth.user.id });
+      if (error) throw error.code === "23505" ? new DuplicateBudgetError() : error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteBudget() {
+  const invalidate = useFinanceInvalidation();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("budgets").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: invalidate,

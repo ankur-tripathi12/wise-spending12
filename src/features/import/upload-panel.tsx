@@ -50,7 +50,9 @@ export function UploadPanel({
       const text = await file.text();
       const parsed = parseCsv(text);
       if (parsed.headers.length === 0 || parsed.rows.length === 0) {
-        setError("This file couldn't be processed. It needs a header row and at least one transaction.");
+        setError(
+          "This file couldn't be processed. It needs a header row and at least one transaction.",
+        );
         return;
       }
       onParsed(file.name, parsed);

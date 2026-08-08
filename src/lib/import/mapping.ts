@@ -26,12 +26,36 @@ export const DATE_FORMATS: { value: DateFormat; label: string }[] = [
 ];
 
 const HEADER_HINTS: Record<ImportField, string[]> = {
-  date: ["date", "transaction date", "txn date", "value date", "posted date", "date of transaction"],
+  date: [
+    "date",
+    "transaction date",
+    "txn date",
+    "value date",
+    "posted date",
+    "date of transaction",
+  ],
   amount: ["amount", "value", "transaction amount", "amt", "debit/credit amount"],
   type: ["type", "transaction type", "debit/credit", "dr/cr", "direction", "cr/dr"],
   category: ["category", "categories", "expense category", "tag"],
-  description: ["description", "narration", "details", "particulars", "note", "notes", "remarks", "memo"],
-  payment_method: ["payment method", "payment mode", "method", "mode", "paid via", "payment", "instrument"],
+  description: [
+    "description",
+    "narration",
+    "details",
+    "particulars",
+    "note",
+    "notes",
+    "remarks",
+    "memo",
+  ],
+  payment_method: [
+    "payment method",
+    "payment mode",
+    "method",
+    "mode",
+    "paid via",
+    "payment",
+    "instrument",
+  ],
 };
 
 export function emptyColumnMap(): ColumnMap {
@@ -45,7 +69,8 @@ export function autoMap(headers: string[]): ColumnMap {
   for (const field of IMPORT_FIELDS) {
     const hints = HEADER_HINTS[field.key];
     let index = normalised.findIndex((h) => hints.includes(h));
-    if (index === -1) index = normalised.findIndex((h) => h !== "" && hints.some((hint) => h.includes(hint)));
+    if (index === -1)
+      index = normalised.findIndex((h) => h !== "" && hints.some((hint) => h.includes(hint)));
     if (index !== -1 && !Object.values(map).includes(index)) map[field.key] = index;
   }
   return map;
@@ -108,8 +133,10 @@ export function parseDate(raw: string, format: DateFormat): DateResult {
 
     const dmyOk = isValidYmd(y, b, a);
     const mdyOk = isValidYmd(y, a, b);
-    if (format === "dmy") return dmyOk ? { value: iso(y, b, a) } : { error: `Invalid date: "${text}"` };
-    if (format === "mdy") return mdyOk ? { value: iso(y, a, b) } : { error: `Invalid date: "${text}"` };
+    if (format === "dmy")
+      return dmyOk ? { value: iso(y, b, a) } : { error: `Invalid date: "${text}"` };
+    if (format === "mdy")
+      return mdyOk ? { value: iso(y, a, b) } : { error: `Invalid date: "${text}"` };
     if (dmyOk && mdyOk && a !== b)
       return { error: `Ambiguous date: "${text}" — choose a date format above` };
     if (dmyOk) return { value: iso(y, b, a) };
@@ -123,7 +150,17 @@ export function parseDate(raw: string, format: DateFormat): DateResult {
 /* ----------------------------------- type ---------------------------------- */
 
 const INCOME_WORDS = ["income", "credit", "cr", "in", "deposit", "received", "inflow", "+"];
-const EXPENSE_WORDS = ["expense", "debit", "dr", "out", "withdrawal", "paid", "spend", "outflow", "-"];
+const EXPENSE_WORDS = [
+  "expense",
+  "debit",
+  "dr",
+  "out",
+  "withdrawal",
+  "paid",
+  "spend",
+  "outflow",
+  "-",
+];
 
 export function parseType(raw: string): TransactionType | null {
   const text = (raw ?? "").trim().toLowerCase();
@@ -154,6 +191,7 @@ export function parsePaymentMethod(raw: string): MethodResult {
   const upper = text.toUpperCase().replace(/[\s-]+/g, "_");
   if (["CASH", "CARD", "UPI", "BANK_TRANSFER", "OTHER"].includes(upper))
     return { method: upper as PaymentMethod, fallback: upper === "OTHER" };
-  for (const hint of METHOD_HINTS) if (hint.match.test(text)) return { method: hint.method, fallback: hint.method === "OTHER" };
+  for (const hint of METHOD_HINTS)
+    if (hint.match.test(text)) return { method: hint.method, fallback: hint.method === "OTHER" };
   return { method: "OTHER", fallback: true };
 }

@@ -55,7 +55,9 @@ export function SummaryCounts({ summary }: { summary: ValidationSummary }) {
         {items.map((item) => (
           <div key={item.label}>
             <dt className="text-xs text-muted-foreground">{item.label}</dt>
-            <dd className={cn("mt-0.5 text-lg font-semibold tabular", item.className)}>{item.value}</dd>
+            <dd className={cn("mt-0.5 text-lg font-semibold tabular", item.className)}>
+              {item.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -149,20 +151,22 @@ export function IssueList({ rows }: { rows: ValidatedRow[] }) {
         >
           <Panel>
             <ul className="max-h-64 overflow-y-auto">
-              {flagged.slice(0, 200).map((row) =>
-                line(
-                  row,
-                  row.status === "duplicate"
-                    ? [
-                        row.duplicateOf === "existing"
-                          ? "Possible duplicate of an existing transaction"
-                          : "Repeated row inside this file",
-                        ...row.warnings,
-                      ]
-                    : row.warnings,
-                  "text-warning",
-                ),
-              )}
+              {flagged
+                .slice(0, 200)
+                .map((row) =>
+                  line(
+                    row,
+                    row.status === "duplicate"
+                      ? [
+                          row.duplicateOf === "existing"
+                            ? "Possible duplicate of an existing transaction"
+                            : "Repeated row inside this file",
+                          ...row.warnings,
+                        ]
+                      : row.warnings,
+                    "text-warning",
+                  ),
+                )}
             </ul>
             {flagged.length > 200 ? (
               <p className="mt-2 text-xs text-muted-foreground">
@@ -236,13 +240,27 @@ export function PreviewTable({
           <caption className="sr-only">Preview of transactions detected in your CSV file</caption>
           <thead>
             <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-subtle-foreground">
-              <th scope="col" className="pb-2 pr-3">Row</th>
-              <th scope="col" className="pb-2 pr-3">Date</th>
-              <th scope="col" className="pb-2 pr-3">Description</th>
-              <th scope="col" className="pb-2 pr-3">Category</th>
-              <th scope="col" className="pb-2 pr-3">Method</th>
-              <th scope="col" className="pb-2 pr-3 text-right">Amount</th>
-              <th scope="col" className="pb-2 text-right">Status</th>
+              <th scope="col" className="pb-2 pr-3">
+                Row
+              </th>
+              <th scope="col" className="pb-2 pr-3">
+                Date
+              </th>
+              <th scope="col" className="pb-2 pr-3">
+                Description
+              </th>
+              <th scope="col" className="pb-2 pr-3">
+                Category
+              </th>
+              <th scope="col" className="pb-2 pr-3">
+                Method
+              </th>
+              <th scope="col" className="pb-2 pr-3 text-right">
+                Amount
+              </th>
+              <th scope="col" className="pb-2 text-right">
+                Status
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -253,7 +271,9 @@ export function PreviewTable({
                   {row.date ? formatDate(row.date) : "—"}
                 </td>
                 <td className="py-2.5 pr-3 text-sm">
-                  {row.description || <span className="text-subtle-foreground">No description</span>}
+                  {row.description || (
+                    <span className="text-subtle-foreground">No description</span>
+                  )}
                 </td>
                 <td className="py-2.5 pr-3 text-sm">{categoryName(row)}</td>
                 <td className="py-2.5 pr-3 text-xs text-muted-foreground">
@@ -285,9 +305,7 @@ export function PreviewTable({
           <li key={row.line} className="border-b border-border py-3 last:border-0">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-sm">
-                  {row.description || categoryName(row)}
-                </p>
+                <p className="truncate text-sm">{row.description || categoryName(row)}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="tabular">Row {row.line}</span>
                   <span className="text-subtle-foreground">·</span>

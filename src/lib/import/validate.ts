@@ -71,7 +71,9 @@ export function validateRows({
   const byName = new Map<string, Category>();
   for (const category of categories) byName.set(category.name.trim().toLowerCase(), category);
 
-  const existingKeys = new Set(existing.map((t) => key(t.date, Number(t.amount), t.type, t.category_id)));
+  const existingKeys = new Set(
+    existing.map((t) => key(t.date, Number(t.amount), t.type, t.category_id)),
+  );
   const seenInFile = new Set<string>();
 
   const validated: ValidatedRow[] = rows.map((row, index) => {
@@ -104,7 +106,9 @@ export function validateRows({
       if (matched) {
         categoryId = matched.id;
         if (type && matched.type !== type)
-          warnings.push(`Category "${matched.name}" is normally used for ${matched.type.toLowerCase()}`);
+          warnings.push(
+            `Category "${matched.name}" is normally used for ${matched.type.toLowerCase()}`,
+          );
       } else errors.push(`Category not found: "${categoryRaw}"`);
     }
 
@@ -127,7 +131,13 @@ export function validateRows({
     }
 
     const status: RowStatus =
-      errors.length > 0 ? "invalid" : duplicateOf ? "duplicate" : warnings.length > 0 ? "warning" : "valid";
+      errors.length > 0
+        ? "invalid"
+        : duplicateOf
+          ? "duplicate"
+          : warnings.length > 0
+            ? "warning"
+            : "valid";
 
     return {
       line: index + 1,
@@ -167,6 +177,9 @@ export function unresolvedCategories(rows: ValidatedRow[]): string[] {
 
 export function importableRows(rows: ValidatedRow[], includeDuplicates: boolean): ValidatedRow[] {
   return rows.filter(
-    (row) => row.status === "valid" || row.status === "warning" || (includeDuplicates && row.status === "duplicate"),
+    (row) =>
+      row.status === "valid" ||
+      row.status === "warning" ||
+      (includeDuplicates && row.status === "duplicate"),
   );
 }

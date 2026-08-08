@@ -71,7 +71,10 @@ export function MappingPanel({
                   <Select
                     value={value}
                     onValueChange={(next) =>
-                      onMapChange(field.key, next === NONE ? -1 : next === SIGN ? TYPE_FROM_SIGN : Number(next))
+                      onMapChange(
+                        field.key,
+                        next === NONE ? -1 : next === SIGN ? TYPE_FROM_SIGN : Number(next),
+                      )
                     }
                   >
                     <SelectTrigger id={`map-${field.key}`} className="mt-1.5">
@@ -94,7 +97,9 @@ export function MappingPanel({
                       Example: <span className="text-foreground">{example}</span>
                     </p>
                   ) : null}
-                  {missing ? <InlineFieldError message={`Choose the ${field.label.toLowerCase()} column.`} /> : null}
+                  {missing ? (
+                    <InlineFieldError message={`Choose the ${field.label.toLowerCase()} column.`} />
+                  ) : null}
                 </div>
               );
             })}
@@ -102,13 +107,19 @@ export function MappingPanel({
         </Panel>
       </Section>
 
-      <Section title="Date format" description="Only change this if your dates are being read incorrectly.">
+      <Section
+        title="Date format"
+        description="Only change this if your dates are being read incorrectly."
+      >
         <Panel>
           <div className="max-w-sm">
             <Label htmlFor="date-format" className="text-xs">
               How dates are written in your file
             </Label>
-            <Select value={dateFormat} onValueChange={(next) => onDateFormatChange(next as DateFormat)}>
+            <Select
+              value={dateFormat}
+              onValueChange={(next) => onDateFormatChange(next as DateFormat)}
+            >
               <SelectTrigger id="date-format" className="mt-1.5">
                 <SelectValue />
               </SelectTrigger>
@@ -121,8 +132,8 @@ export function MappingPanel({
               </SelectContent>
             </Select>
             <p className="mt-2 text-xs text-muted-foreground">
-              Dates like 2026-08-08 are always read correctly. Dates like 08/08/2026 are flagged when
-              day and month can't be told apart.
+              Dates like 2026-08-08 are always read correctly. Dates like 08/08/2026 are flagged
+              when day and month can't be told apart.
             </p>
           </div>
         </Panel>

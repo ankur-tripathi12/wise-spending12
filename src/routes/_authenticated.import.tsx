@@ -101,7 +101,10 @@ function ImportPage() {
   const toImport = validation ? importableRows(validation.rows, includeDuplicates) : [];
   const duplicateCount = validation?.summary.duplicates ?? 0;
   const mappingComplete =
-    map.date >= 0 && map.amount >= 0 && map.category >= 0 && (map.type >= 0 || map.type === TYPE_FROM_SIGN);
+    map.date >= 0 &&
+    map.amount >= 0 &&
+    map.category >= 0 &&
+    (map.type >= 0 || map.type === TYPE_FROM_SIGN);
 
   const reset = () => {
     setStep("Upload");
@@ -174,11 +177,15 @@ function ImportPage() {
             <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-xs sm:grid-cols-3">
               <div>
                 <dt className="text-muted-foreground">Imported</dt>
-                <dd className="mt-0.5 text-base font-semibold tabular text-positive">{result.imported}</dd>
+                <dd className="mt-0.5 text-base font-semibold tabular text-positive">
+                  {result.imported}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Skipped duplicates</dt>
-                <dd className="mt-0.5 text-base font-semibold tabular">{result.skippedDuplicates}</dd>
+                <dd className="mt-0.5 text-base font-semibold tabular">
+                  {result.skippedDuplicates}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Skipped invalid rows</dt>
@@ -341,8 +348,8 @@ function ImportPage() {
                 {duplicateCount === 1 ? "" : "s"} — {includeDuplicates ? "included" : "skipped"}
               </li>
               <li>
-                <span className="tabular text-foreground">{validation.summary.invalid}</span> invalid
-                row{validation.summary.invalid === 1 ? "" : "s"} — skipped
+                <span className="tabular text-foreground">{validation.summary.invalid}</span>{" "}
+                invalid row{validation.summary.invalid === 1 ? "" : "s"} — skipped
               </li>
             </ul>
             <p className="mt-4 max-w-prose text-xs text-muted-foreground">
@@ -350,7 +357,11 @@ function ImportPage() {
               and categories are never changed.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => setStep("Review")} disabled={importMutation.isPending}>
+              <Button
+                variant="outline"
+                onClick={() => setStep("Review")}
+                disabled={importMutation.isPending}
+              >
                 Back
               </Button>
               <Button onClick={() => void runImport()} disabled={importMutation.isPending}>

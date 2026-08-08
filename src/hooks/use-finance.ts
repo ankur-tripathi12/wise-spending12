@@ -240,9 +240,19 @@ export function useTransactionsInRange(from: string | null, to: string | null) {
         .gte("date", from!)
         .lte("date", to!);
       if (error) throw error;
-      return ((data ?? []) as { date: string; amount: number | string; type: TransactionType; category_id: string | null }[]).map(
-        (row) => ({ date: row.date, amount: Number(row.amount), type: row.type, category_id: row.category_id }),
-      );
+      return (
+        (data ?? []) as {
+          date: string;
+          amount: number | string;
+          type: TransactionType;
+          category_id: string | null;
+        }[]
+      ).map((row) => ({
+        date: row.date,
+        amount: Number(row.amount),
+        type: row.type,
+        category_id: row.category_id,
+      }));
     },
   });
 }

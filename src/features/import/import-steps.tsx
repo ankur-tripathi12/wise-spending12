@@ -6,7 +6,10 @@ export type ImportStep = (typeof IMPORT_STEPS)[number];
 export function ImportSteps({ current }: { current: ImportStep }) {
   const activeIndex = IMPORT_STEPS.indexOf(current);
   return (
-    <ol className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" aria-label="Import progress">
+    <ol
+      className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+      aria-label="Import progress"
+    >
       {IMPORT_STEPS.map((step, index) => {
         const done = index < activeIndex;
         const active = index === activeIndex;

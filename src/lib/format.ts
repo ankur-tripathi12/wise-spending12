@@ -20,7 +20,8 @@ export function formatCurrency(
   options: { compact?: boolean; decimals?: boolean; signed?: boolean } = {},
 ): string {
   const { compact = false, decimals = false, signed = false } = options;
-  const formatted = new Intl.NumberFormat(localeFor(currency), {
+  // en-IN compact notation renders "T"/"L"/"Cr"; use en-US compact for readable K/M axis labels.
+  const formatted = new Intl.NumberFormat(compact ? "en-US" : localeFor(currency), {
     style: "currency",
     currency,
     notation: compact ? "compact" : "standard",

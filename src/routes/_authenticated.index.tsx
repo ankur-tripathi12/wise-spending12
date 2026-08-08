@@ -76,10 +76,9 @@ function DashboardPage() {
     return {
       summary,
       previousSummary: summarize(
-        isOngoing
-          ? previousTransactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsedDays)
-          : previousTransactions,
+        withinElapsedWindow(previousTransactions, month, year, now),
       ),
+      comparableSummary: summarize(withinElapsedWindow(transactions, month, year, now)),
       points: spendProgression(transactions, previousTransactions, month, year),
       slices: categoryBreakdown(transactions),
       budgets: budgetRows(budgets.data ?? [], transactions),
@@ -153,6 +152,7 @@ function DashboardPage() {
             <FinancialSummary
               summary={view.summary}
               previous={view.previousSummary}
+          comparable={view.comparableSummary}
               currency={currency}
               previousMonth={previous}
               comparisonLabel={comparisonLabel}

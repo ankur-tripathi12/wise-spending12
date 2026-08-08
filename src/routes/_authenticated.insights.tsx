@@ -10,7 +10,12 @@ import { Button } from "@/components/ui/button";
 import { useMonth } from "@/hooks/use-month";
 import { useCurrency } from "@/hooks/use-profile";
 import { useBudgets, useTransactions } from "@/hooks/use-finance";
-import { buildInsights, percentChange, summarize } from "@/lib/finance/dashboard";
+import {
+  buildInsights,
+  percentChange,
+  summarize,
+  withinElapsedWindow,
+} from "@/lib/finance/dashboard";
 import { monthLabel, previousMonth } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/insights")({
@@ -56,14 +61,12 @@ function InsightsPage() {
 
   const view = useMemo(() => {
     const summary = summarize(transactions);
-    const comparable = summarize(
-      isOngoing
-        ? previousTransactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsedDays)
-        : previousTransactions,
-    );
+    const comparable = summarize(withinElapsedWindow(previousTransactions, month, year, now));
+    const currentComparable = summarize(withinElapsedWindow(transactions, month, year, now));
     return {
       summary,
       comparable,
+      currentComparable,
       insights: buildInsights({
         transactions,
         previousTransactions,
@@ -125,7 +128,7 @@ function InsightsPage() {
                   label="Expenses"
                   value={view.summary.expenses}
                   currency={currency}
-                  delta={percentChange(view.summary.expenses, view.comparable.expenses)}
+                  delta={percentChange(view.currentComparable.expenses, view.comparable.expenses)}
                   deltaGoodWhen="down"
                   hint={isOngoing ? `first ${elapsedDays} days` : "full month"}
                 />

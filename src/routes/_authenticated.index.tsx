@@ -61,11 +61,25 @@ function DashboardPage() {
   const transactions = current.data ?? [];
   const previousTransactions = prior.data ?? [];
 
+  // A partial current month must only ever be compared with the same elapsed
+  // days of the previous month.
+  const now = new Date();
+  const daysInSelected = new Date(year, month, 0).getDate();
+  const isOngoing = now.getMonth() + 1 === month && now.getFullYear() === year;
+  const elapsedDays = isOngoing ? Math.min(now.getDate(), daysInSelected) : daysInSelected;
+  const comparisonLabel = isOngoing
+    ? `${monthLabel(previous.month, previous.year)} 1\u2013${elapsedDays}`
+    : monthLabel(previous.month, previous.year);
+
   const view = useMemo(() => {
     const summary = summarize(transactions);
     return {
       summary,
-      previousSummary: summarize(previousTransactions),
+      previousSummary: summarize(
+        isOngoing
+          ? previousTransactions.filter((t) => Number(t.date.slice(8, 10)) <= elapsedDays)
+          : previousTransactions,
+      ),
       points: spendProgression(transactions, previousTransactions, month, year),
       slices: categoryBreakdown(transactions),
       budgets: budgetRows(budgets.data ?? [], transactions),
@@ -76,9 +90,10 @@ function DashboardPage() {
         currency,
         month,
         year,
+        max: 4,
       }),
     };
-  }, [transactions, previousTransactions, budgets.data, currency, month, year]);
+  }, [transactions, previousTransactions, budgets.data, currency, month, year, isOngoing, elapsedDays]);
 
   const firstName = (profile?.name ?? "").trim().split(" ")[0];
   const loading = current.isPending || prior.isPending;
@@ -131,6 +146,7 @@ function DashboardPage() {
               previous={view.previousSummary}
               currency={currency}
               previousMonth={previous}
+              comparisonLabel={comparisonLabel}
             />
           </Section>
 

@@ -11,14 +11,19 @@ export function FinancialSummary({
   previous,
   currency,
   previousMonth,
+  comparisonLabel,
 }: {
   summary: MonthSummary;
   previous: MonthSummary;
   currency: string;
   previousMonth: { month: number; year: number };
+  /** Describes the window the previous figures cover, e.g. "Jul 2026 1-8". */
+  comparisonLabel?: string;
 }) {
   const hasPrevious = previous.income > 0 || previous.expenses > 0;
-  const hint = hasPrevious ? `vs ${monthLabel(previousMonth.month, previousMonth.year)}` : undefined;
+  const hint = hasPrevious
+    ? `vs ${comparisonLabel ?? monthLabel(previousMonth.month, previousMonth.year)}`
+    : undefined;
   const incomeDelta = hasPrevious ? percentChange(summary.income, previous.income) : null;
   const expenseDelta = hasPrevious ? percentChange(summary.expenses, previous.expenses) : null;
   const savingsDelta =
@@ -29,7 +34,7 @@ export function FinancialSummary({
       : null;
 
   return (
-    <div className="grid gap-6 border-b border-border pb-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-6 sm:gap-6 lg:grid-cols-4">
       <StatBlock
         label="Income"
         value={summary.income}

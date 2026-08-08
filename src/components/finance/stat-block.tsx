@@ -37,7 +37,7 @@ export function StatBlock({
       <p className="text-xs font-medium uppercase tracking-wide text-subtle-foreground">{label}</p>
       <p
         className={cn(
-          "mt-1.5 text-2xl font-semibold tabular tracking-tight",
+          "mt-1.5 text-[1.375rem] font-semibold tabular leading-tight tracking-tight sm:text-2xl",
           tone === "positive" && "text-positive",
           tone === "negative" && "text-negative",
         )}
@@ -48,7 +48,7 @@ export function StatBlock({
             ? formatPercent(value, 1)
             : formatCurrency(value, currency)}
       </p>
-      <div className="mt-1 flex items-center gap-1.5 text-xs">
+      <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs">
         {hasDelta ? (
           <span
             className={cn(

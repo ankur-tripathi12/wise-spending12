@@ -74,8 +74,9 @@ function cumulativeByDay(transactions: TransactionView[], days: number): number[
 
 /**
  * Cumulative spend through the selected month, with the previous month drawn
- * alongside for context. The current line stops at today for an ongoing month
- * so it never looks like spending flat-lined.
+ * alongside for context. For an ongoing month both lines stop at today, so the
+ * comparison always covers the same elapsed days (e.g. Aug 1–8 vs Jul 1–8)
+ * rather than a partial month against a full one.
  */
 export function spendProgression(
   transactions: TransactionView[],
@@ -89,15 +90,16 @@ export function spendProgression(
   const lastDayWithData = isOngoing ? Math.min(today.getDate(), days) : days;
 
   const current = cumulativeByDay(transactions, days);
-  const previous = cumulativeByDay(previousTransactions, daysInMonth(month === 1 ? 12 : month - 1, month === 1 ? year - 1 : year));
+  const previousDays = daysInMonth(month === 1 ? 12 : month - 1, month === 1 ? year - 1 : year);
+  const previous = cumulativeByDay(previousTransactions, previousDays);
 
   const points: SpendPoint[] = [];
-  for (let day = 1; day <= days; day += 1) {
+  for (let day = 1; day <= lastDayWithData; day += 1) {
     points.push({
       day,
       label: String(day),
-      current: day <= lastDayWithData ? (current[day] ?? 0) : null,
-      previous: previous[day] ?? previous[previous.length - 1] ?? null,
+      current: current[day] ?? 0,
+      previous: day <= previousDays ? (previous[day] ?? 0) : null,
     });
   }
   return points;
@@ -218,10 +220,20 @@ export function buildInsights({
     }
   }
 
-  // 2. Category swings against the previous month.
-  if (previousTransactions.length > 0) {
+  const summary = summarize(transactions);
+  const isOngoing = today.getMonth() + 1 === month && today.getFullYear() === year;
+  const totalDays = daysInMonth(month, year);
+  const elapsedDays = isOngoing ? Math.min(today.getDate(), totalDays) : totalDays;
+  /** Same elapsed window last month, so partial months compare fairly. */
+  const comparablePrevious = isOngoing
+    ? previousTransactions.filter((t) => dayOf(t.date) <= elapsedDays)
+    : previousTransactions;
+  const sameWindow = isOngoing ? ` (first ${elapsedDays} days of each month)` : "";
+
+  // 2. Category swings against the comparable window last month.
+  if (comparablePrevious.length > 0) {
     const previousByCategory = new Map<string, number>();
-    for (const t of previousTransactions) {
+    for (const t of comparablePrevious) {
       if (t.type !== "EXPENSE") continue;
       previousByCategory.set(t.categoryName, (previousByCategory.get(t.categoryName) ?? 0) + t.amount);
     }
@@ -234,19 +246,29 @@ export function buildInsights({
       candidates.push({
         id: `category-change-${slice.name}`,
         headline: `${slice.name} spending is ${formatPercent(Math.abs(change))} ${change > 0 ? "higher" : "lower"} than last month.`,
-        detail: `${formatCurrency(slice.total, currency)} this month vs ${formatCurrency(previous, currency)} last month.`,
+        detail: `${formatCurrency(slice.total, currency)} vs ${formatCurrency(previous, currency)} last month${sameWindow}.`,
         severity: change > 0 ? "warning" : "info",
         weight: 40 + Math.min(Math.abs(change), 200) / 10,
       });
     }
   }
 
-  // 3. Average daily spend, once there is enough of the month to average over.
-  const summary = summarize(transactions);
-  const isOngoing = today.getMonth() + 1 === month && today.getFullYear() === year;
-  const elapsedDays = isOngoing
-    ? Math.min(today.getDate(), daysInMonth(month, year))
-    : daysInMonth(month, year);
+  // 3. Total spending against the comparable window last month.
+  const previousComparableSummary = summarize(comparablePrevious);
+  if (summary.expenses > 0 && previousComparableSummary.expenses > 0) {
+    const change = percentChange(summary.expenses, previousComparableSummary.expenses);
+    if (change !== null && Math.abs(change) >= 10) {
+      candidates.push({
+        id: "total-spend-change",
+        headline: `Total spending is ${formatPercent(Math.abs(change))} ${change > 0 ? "higher" : "lower"} than last month.`,
+        detail: `${formatCurrency(summary.expenses, currency)} vs ${formatCurrency(previousComparableSummary.expenses, currency)}${sameWindow}.`,
+        severity: change > 0 ? "warning" : "info",
+        weight: 55 + Math.min(Math.abs(change), 200) / 10,
+      });
+    }
+  }
+
+  // 4. Average daily spend, once there is enough of the month to average over.
   if (summary.expenses > 0 && elapsedDays >= 5) {
     candidates.push({
       id: "avg-daily",
@@ -257,7 +279,60 @@ export function buildInsights({
     });
   }
 
-  // 4. Savings direction, only with income recorded.
+  // 5. Month-end forecast — only mid-month, where a projection is meaningful.
+  if (isOngoing && summary.expenses > 0 && elapsedDays >= 5 && elapsedDays < totalDays) {
+    const projected = (summary.expenses / elapsedDays) * totalDays;
+    const overIncome = summary.income > 0 && projected > summary.income;
+    candidates.push({
+      id: "forecast",
+      headline: `At this pace you'll spend about ${formatCurrency(projected, currency)} by month end.`,
+      detail: overIncome
+        ? `That's more than the ${formatCurrency(summary.income, currency)} you've recorded as income.`
+        : `Based on ${formatCurrency(summary.expenses, currency)} over the first ${elapsedDays} days.`,
+      severity: overIncome ? "warning" : "info",
+      weight: overIncome ? 70 : 35,
+    });
+  }
+
+  // 6. Category concentration.
+  const slices = categoryBreakdown(transactions, 8);
+  const top = slices.find((slice) => slice.name !== "Other");
+  if (top && summary.expenses > 0 && top.share >= 35 && slices.length > 2) {
+    candidates.push({
+      id: "concentration",
+      headline: `${formatPercent(top.share)} of your spending went to ${top.name.toLowerCase()}.`,
+      detail: `${formatCurrency(top.total, currency)} of ${formatCurrency(summary.expenses, currency)} total expenses.`,
+      severity: "info",
+      weight: 45,
+    });
+  }
+
+  // 7. Unusual transaction — a single expense far above this month's typical size.
+  const expenses = transactions.filter((t) => t.type === "EXPENSE");
+  if (expenses.length >= 6) {
+    const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
+    const largest = sorted[0]!;
+    const rest = sorted.slice(1);
+    const median = rest.map((t) => t.amount).sort((a, b) => a - b)[Math.floor(rest.length / 2)] ?? 0;
+    // A recurring charge of the same size last month isn't unusual (rent, EMIs).
+    const recurring = previousTransactions.some(
+      (t) =>
+        t.type === "EXPENSE" &&
+        t.categoryName === largest.categoryName &&
+        Math.abs(t.amount - largest.amount) <= largest.amount * 0.25,
+    );
+    if (!recurring && median > 0 && largest.amount >= median * 5) {
+      candidates.push({
+        id: `unusual-${largest.id}`,
+        headline: `${largest.description || largest.categoryName} at ${formatCurrency(largest.amount, currency)} is unusually large this month.`,
+        detail: `Around ${Math.round(largest.amount / median)}× your typical expense of ${formatCurrency(median, currency)}.`,
+        severity: "warning",
+        weight: 75,
+      });
+    }
+  }
+
+  // 8. Savings direction, only with income recorded.
   if (summary.income > 0 && summary.savingsRate !== null) {
     if (summary.savings < 0) {
       candidates.push({
@@ -267,16 +342,15 @@ export function buildInsights({
         weight: 95,
       });
     } else {
-      const previousSummary = summarize(previousTransactions);
       const change =
-        previousSummary.savingsRate !== null
-          ? summary.savingsRate - previousSummary.savingsRate
+        previousComparableSummary.savingsRate !== null
+          ? summary.savingsRate - previousComparableSummary.savingsRate
           : null;
       if (change !== null && Math.abs(change) >= 3) {
         candidates.push({
           id: "savings-rate-shift",
           headline: `Your savings rate is ${formatPercent(Math.abs(change), 1)} ${change > 0 ? "up" : "down"} on last month.`,
-          detail: `${formatPercent(summary.savingsRate, 1)} this month vs ${formatPercent(previousSummary.savingsRate ?? 0, 1)}.`,
+          detail: `${formatPercent(summary.savingsRate, 1)} vs ${formatPercent(previousComparableSummary.savingsRate ?? 0, 1)}${sameWindow}.`,
           severity: "info",
           weight: 30,
         });

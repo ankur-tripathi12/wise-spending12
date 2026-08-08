@@ -29,7 +29,7 @@ export function FinancialSummary({
       : null;
 
   return (
-    <div className="grid gap-6 border-b border-border pb-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-6 sm:gap-6 lg:grid-cols-4">
       <StatBlock
         label="Income"
         value={summary.income}

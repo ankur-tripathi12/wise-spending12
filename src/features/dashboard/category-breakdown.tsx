@@ -34,7 +34,7 @@ export function CategoryBreakdown({
     >
       <div className="flex h-full flex-col gap-4 sm:flex-row sm:items-center">
         <figure
-          className="h-40 w-full sm:h-full sm:w-2/5"
+          className="hidden sm:block sm:h-full sm:w-2/5"
           aria-label={`Expense split across ${slices.length} categories totalling ${formatCurrency(total, currency)}`}
         >
           <ResponsiveContainer width="100%" height="100%">

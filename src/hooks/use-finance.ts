@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import type { TransactionView } from "@/components/finance/transaction-row";
 import type { Budget, Category, PaymentMethod, TransactionType } from "@/lib/finance/types";
+import { monthlyTotals, type MonthlyTotal } from "@/lib/finance/analytics";
 import { monthRange } from "@/lib/format";
 
 const UNCATEGORISED = "Uncategorised";
@@ -81,6 +82,36 @@ export function useBudgets(month: number, year: number) {
         year: row.year,
         categoryName: row.categories?.name ?? UNCATEGORISED,
       }));
+    },
+  });
+}
+
+/**
+ * Income/expense totals per month for the `months` calendar months ending with
+ * the selected one. Only months that contain data come back — nothing is
+ * fabricated for gaps.
+ */
+export function useMonthlyHistory(month: number, year: number, months = 6) {
+  const startMonthIndex = year * 12 + (month - 1) - (months - 1);
+  const startYear = Math.floor(startMonthIndex / 12);
+  const startMonth = (startMonthIndex % 12) + 1;
+  const from = monthRange(startMonth, startYear).from;
+  const to = monthRange(month, year).to;
+
+  return useQuery({
+    queryKey: ["transactions", "history", from, to],
+    queryFn: async (): Promise<MonthlyTotal[]> => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("type, amount, date")
+        .gte("date", from)
+        .lte("date", to);
+      if (error) throw error;
+      return monthlyTotals(
+        ((data ?? []) as { type: TransactionType; amount: number | string; date: string }[]).map(
+          (row) => ({ type: row.type, amount: Number(row.amount), date: row.date }),
+        ),
+      );
     },
   });
 }

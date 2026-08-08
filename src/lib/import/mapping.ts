@@ -68,13 +68,10 @@ export function parseAmount(raw: string): AmountResult {
   body = body.replace(/[₹$€£]|inr|rs\.?|usd|eur|gbp/gi, "");
   body = body.replace(/[,\s]/g, "").replace(/^[+-]|[+-]$/g, "");
   if (body === "" || !/^\d+(\.\d+)?$/.test(body)) return { error: `Invalid amount: "${text}"` };
+  if (/\.\d{3,}$/.test(body)) return { error: "Amount has more than two decimal places" };
   const value = Number(body);
   if (!Number.isFinite(value)) return { error: `Invalid amount: "${text}"` };
   if (value === 0) return { error: "Amount must be greater than 0" };
-  if (Math.round(value * 100) !== Number((value * 100).toFixed(4)))
-    return { error: "Amount has more than two decimal places" };
-  if (Math.abs(value * 100 - Math.round(value * 100)) > 1e-6)
-    return { error: "Amount has more than two decimal places" };
   return { value: Math.round(value * 100) / 100, negative: explicitMinus || parenthesised };
 }
 

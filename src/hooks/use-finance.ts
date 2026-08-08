@@ -5,6 +5,7 @@ import type { TransactionView } from "@/components/finance/transaction-row";
 import type { Budget, Category, PaymentMethod, TransactionType } from "@/lib/finance/types";
 import { monthlyTotals, type MonthlyTotal } from "@/lib/finance/analytics";
 import { monthRange } from "@/lib/format";
+import type { ExistingTransaction } from "@/lib/import/validate";
 
 const UNCATEGORISED = "Uncategorised";
 
@@ -224,5 +225,85 @@ export function useDeleteBudget() {
       if (error) throw error;
     },
     onSuccess: invalidate,
+  });
+}
+
+/** Existing transactions inside a date range — used for import duplicate checks. */
+export function useTransactionsInRange(from: string | null, to: string | null) {
+  return useQuery({
+    enabled: Boolean(from && to),
+    queryKey: ["transactions", "range", from, to],
+    queryFn: async (): Promise<ExistingTransaction[]> => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("date, amount, type, category_id")
+        .gte("date", from!)
+        .lte("date", to!);
+      if (error) throw error;
+      return (
+        (data ?? []) as {
+          date: string;
+          amount: number | string;
+          type: TransactionType;
+          category_id: string | null;
+        }[]
+      ).map((row) => ({
+        date: row.date,
+        amount: Number(row.amount),
+        type: row.type,
+        category_id: row.category_id,
+      }));
+    },
+  });
+}
+
+export interface ImportRowInput {
+  type: TransactionType;
+  amount: number;
+  category_id: string;
+  description: string;
+  date: string;
+  payment_method: PaymentMethod;
+}
+
+const IMPORT_CHUNK = 200;
+
+/**
+ * Inserts validated rows in chunks under the signed-in user's id. Ownership and
+ * timestamps always come from the app, never from the CSV.
+ */
+export function useImportTransactions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (rows: ImportRowInput[]): Promise<{ inserted: number }> => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Not signed in");
+      const userId = auth.user.id;
+      let inserted = 0;
+      for (let index = 0; index < rows.length; index += IMPORT_CHUNK) {
+        const chunk = rows.slice(index, index + IMPORT_CHUNK).map((row) => ({
+          type: row.type,
+          amount: row.amount,
+          category_id: row.category_id,
+          description: row.description,
+          date: row.date,
+          payment_method: row.payment_method,
+          user_id: userId,
+        }));
+        const { error } = await supabase.from("transactions").insert(chunk);
+        if (error) {
+          const failure = new Error(error.message) as Error & { inserted?: number };
+          failure.inserted = inserted;
+          throw failure;
+        }
+        inserted += chunk.length;
+      }
+      return { inserted };
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      void queryClient.invalidateQueries({ queryKey: ["budgets"] });
+      void queryClient.invalidateQueries({ queryKey: ["categories"] });
+    },
   });
 }

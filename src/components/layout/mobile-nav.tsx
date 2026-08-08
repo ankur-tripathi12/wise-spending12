@@ -29,7 +29,7 @@ export function MobileNav() {
                   )}
                 >
                   <item.icon className="size-[18px]" />
-                  {item.label === "Transactions" ? "Activity" : item.label}
+                  {item.label}
                 </Link>
               </li>
             );

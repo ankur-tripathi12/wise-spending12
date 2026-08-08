@@ -25,8 +25,9 @@ function ImportPage() {
     <>
       <PageHeader title="Import" description="Bring in transactions from a CSV export." />
       <EmptyState
-        title="CSV import arrives in phase 11"
-        description="Upload, column mapping, validation and confirmation run as steps on this page."
+        title="No file imported yet"
+        description="Upload a CSV export from your bank to bring transactions into SpendWise."
+        compact
       />
     </>
   );

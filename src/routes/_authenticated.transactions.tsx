@@ -28,8 +28,9 @@ function TransactionsPage() {
         description="Every income and expense, in one ledger."
       />
       <EmptyState
-        title="Transactions arrive in phase 7"
-        description="The transaction table, list and entry drawer components are ready to wire up."
+        title="No transactions yet"
+        description="Add your first income or expense to start understanding your spending."
+        compact
       />
     </>
   );

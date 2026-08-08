@@ -25,8 +25,9 @@ function BudgetsPage() {
     <>
       <PageHeader title="Budgets" description="Monthly limits per category." />
       <EmptyState
-        title="Budgets arrive in phase 8"
-        description="The budget progress component and budgets table already exist."
+        title="No budgets set"
+        description="Set a monthly limit for a category to track how much of it you've used."
+        compact
       />
     </>
   );

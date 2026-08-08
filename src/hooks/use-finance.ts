@@ -1,0 +1,97 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { TransactionView } from "@/components/finance/transaction-row";
+import type { Budget, Category, PaymentMethod, TransactionType } from "@/lib/finance/types";
+import { monthRange } from "@/lib/format";
+
+const UNCATEGORISED = "Uncategorised";
+
+interface TransactionRowShape {
+  id: string;
+  user_id: string;
+  type: TransactionType;
+  amount: number | string;
+  category_id: string | null;
+  description: string;
+  date: string;
+  payment_method: PaymentMethod;
+  created_at: string;
+  categories: { name: string } | null;
+}
+
+/** Every income/expense inside the given month, newest first. */
+export function useTransactions(month: number, year: number) {
+  const { from, to } = monthRange(month, year);
+  return useQuery({
+    queryKey: ["transactions", year, month],
+    queryFn: async (): Promise<TransactionView[]> => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select(
+          "id, user_id, type, amount, category_id, description, date, payment_method, created_at, categories(name)",
+        )
+        .gte("date", from)
+        .lte("date", to)
+        .order("date", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return ((data ?? []) as unknown as TransactionRowShape[]).map((row) => ({
+        id: row.id,
+        user_id: row.user_id,
+        type: row.type,
+        amount: Number(row.amount),
+        category_id: row.category_id,
+        description: row.description,
+        date: row.date,
+        payment_method: row.payment_method,
+        created_at: row.created_at,
+        categoryName: row.categories?.name ?? UNCATEGORISED,
+      }));
+    },
+  });
+}
+
+export interface BudgetView extends Budget {
+  categoryName: string;
+}
+
+/** Budgets configured for the given month. */
+export function useBudgets(month: number, year: number) {
+  return useQuery({
+    queryKey: ["budgets", year, month],
+    queryFn: async (): Promise<BudgetView[]> => {
+      const { data, error } = await supabase
+        .from("budgets")
+        .select("id, user_id, category_id, amount, month, year, categories(name)")
+        .eq("month", month)
+        .eq("year", year);
+      if (error) throw error;
+      return ((data ?? []) as unknown as (Omit<Budget, "amount"> & {
+        amount: number | string;
+        categories: { name: string } | null;
+      })[]).map((row) => ({
+        id: row.id,
+        user_id: row.user_id,
+        category_id: row.category_id,
+        amount: Number(row.amount),
+        month: row.month,
+        year: row.year,
+        categoryName: row.categories?.name ?? UNCATEGORISED,
+      }));
+    },
+  });
+}
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: async (): Promise<Category[]> => {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, user_id, name, type, icon")
+        .order("name");
+      if (error) throw error;
+      return (data ?? []) as Category[];
+    },
+  });
+}

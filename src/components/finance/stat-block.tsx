@@ -6,6 +6,7 @@ export function StatBlock({
   label,
   value,
   currency,
+  format = "currency",
   delta,
   deltaGoodWhen = "down",
   hint,
@@ -13,8 +14,11 @@ export function StatBlock({
   className,
 }: {
   label: string;
-  value: number;
+  /** null renders a dash — used when a figure can't be derived from the data. */
+  value: number | null;
   currency: string;
+  /** Percent figures (savings rate) share the same block, not a bespoke one. */
+  format?: "currency" | "percent";
   delta?: number | null;
   deltaGoodWhen?: "up" | "down";
   hint?: string;
@@ -38,7 +42,11 @@ export function StatBlock({
           tone === "negative" && "text-negative",
         )}
       >
-        {formatCurrency(value, currency)}
+        {value === null
+          ? "—"
+          : format === "percent"
+            ? formatPercent(value, 1)
+            : formatCurrency(value, currency)}
       </p>
       <div className="mt-1 flex items-center gap-1.5 text-xs">
         {hasDelta ? (

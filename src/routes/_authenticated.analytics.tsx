@@ -61,7 +61,8 @@ function AnalyticsPage() {
 
   // A partial month is only ever compared with the same elapsed days of the
   // previous month, exactly as the dashboard does.
-  const now = new Date();
+  // Stable for the lifetime of the view so memoised maths is not redone per render.
+  const now = useMemo(() => new Date(), []);
   const daysInSelected = new Date(year, month, 0).getDate();
   const isOngoing = now.getMonth() + 1 === month && now.getFullYear() === year;
   const elapsedDays = isOngoing ? Math.min(now.getDate(), daysInSelected) : daysInSelected;
@@ -90,6 +91,7 @@ function AnalyticsPage() {
       year,
       isOngoing,
       elapsedDays,
+      now,
     ],
   );
 

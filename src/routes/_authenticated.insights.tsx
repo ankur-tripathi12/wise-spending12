@@ -51,7 +51,8 @@ function InsightsPage() {
   const transactions = useMemo(() => current.data ?? [], [current.data]);
   const previousTransactions = useMemo(() => prior.data ?? [], [prior.data]);
 
-  const now = new Date();
+  // Stable for the lifetime of the view so memoised maths is not redone per render.
+  const now = useMemo(() => new Date(), []);
   const daysInSelected = new Date(year, month, 0).getDate();
   const isOngoing = now.getMonth() + 1 === month && now.getFullYear() === year;
   const elapsedDays = isOngoing ? Math.min(now.getDate(), daysInSelected) : daysInSelected;
@@ -86,6 +87,7 @@ function InsightsPage() {
     year,
     isOngoing,
     elapsedDays,
+    now,
   ]);
 
   const loading = current.isPending || prior.isPending || budgets.isPending;

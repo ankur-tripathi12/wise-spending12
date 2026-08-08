@@ -64,7 +64,8 @@ function DashboardPage() {
 
   // A partial current month must only ever be compared with the same elapsed
   // days of the previous month.
-  const now = new Date();
+  // Stable for the lifetime of the view so memoised maths is not redone per render.
+  const now = useMemo(() => new Date(), []);
   const daysInSelected = new Date(year, month, 0).getDate();
   const isOngoing = now.getMonth() + 1 === month && now.getFullYear() === year;
   const elapsedDays = isOngoing ? Math.min(now.getDate(), daysInSelected) : daysInSelected;
@@ -100,6 +101,7 @@ function DashboardPage() {
     year,
     isOngoing,
     elapsedDays,
+    now,
   ]);
 
   const firstName = (profile?.name ?? "").trim().split(" ")[0];

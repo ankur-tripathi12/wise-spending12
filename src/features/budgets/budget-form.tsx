@@ -204,9 +204,7 @@ export function BudgetFormSheet({
               <Label className="text-xs text-muted-foreground">Month</Label>
               <Select
                 value={String(draft.month)}
-                onValueChange={(value) =>
-                  setDraft((prev) => ({ ...prev, month: Number(value) }))
-                }
+                onValueChange={(value) => setDraft((prev) => ({ ...prev, month: Number(value) }))}
               >
                 <SelectTrigger className="mt-1" aria-label="Month">
                   <SelectValue />

@@ -74,10 +74,7 @@ function BudgetsPage() {
 
   // Spending against budgets reuses the shared, deterministic budget maths.
   const rows = useMemo(() => budgetRows(budgets, transactions), [budgets, transactions]);
-  const byId = useMemo(
-    () => new Map(budgets.map((budget) => [budget.id, budget])),
-    [budgets],
-  );
+  const byId = useMemo(() => new Map(budgets.map((budget) => [budget.id, budget])), [budgets]);
 
   const totals = useMemo(() => {
     const totalBudget = rows.reduce((sum, row) => sum + row.limit, 0);
@@ -227,16 +224,9 @@ function BudgetsPage() {
             >
               <Panel padded={false} className="divide-y divide-border px-4 sm:px-5">
                 {unbudgeted.map((category) => (
-                  <div
-                    key={category.id}
-                    className="flex items-center justify-between gap-3 py-2.5"
-                  >
+                  <div key={category.id} className="flex items-center justify-between gap-3 py-2.5">
                     <span className="truncate text-sm">{category.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openCreate(category.id)}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => openCreate(category.id)}>
                       Set budget
                     </Button>
                   </div>

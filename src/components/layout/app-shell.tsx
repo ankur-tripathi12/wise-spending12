@@ -15,10 +15,7 @@ export function AppShell({
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onAddTransaction={onAddTransaction} />
-        <main
-          className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 sm:px-6 lg:px-8 lg:pb-12"
-          style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}
-        >
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12">
           {children}
         </main>
       </div>

@@ -307,3 +307,75 @@ export function useImportTransactions() {
     },
   });
 }
+
+export interface CategoryInput {
+  id?: string;
+  name: string;
+  type: TransactionType;
+}
+
+/** Raised when a category still has transactions or budgets attached. */
+export class CategoryInUseError extends Error {
+  constructor(
+    readonly transactions: number,
+    readonly budgets: number,
+  ) {
+    super("Category in use");
+    this.name = "CategoryInUseError";
+  }
+}
+
+export function useSaveCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, name, type }: CategoryInput) => {
+      if (id) {
+        const { error } = await supabase.from("categories").update({ name }).eq("id", id);
+        if (error) throw error;
+        return;
+      }
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("categories")
+        .insert({ name, type, user_id: auth.user.id });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["categories"] });
+      void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      void queryClient.invalidateQueries({ queryKey: ["budgets"] });
+    },
+  });
+}
+
+/**
+ * Deletes only when nothing references the category, so transactions and
+ * budgets can never be silently orphaned.
+ */
+export function useDeleteCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const [transactions, budgets] = await Promise.all([
+        supabase
+          .from("transactions")
+          .select("id", { count: "exact", head: true })
+          .eq("category_id", id),
+        supabase.from("budgets").select("id", { count: "exact", head: true }).eq("category_id", id),
+      ]);
+      if (transactions.error) throw transactions.error;
+      if (budgets.error) throw budgets.error;
+      const usedByTransactions = transactions.count ?? 0;
+      const usedByBudgets = budgets.count ?? 0;
+      if (usedByTransactions > 0 || usedByBudgets > 0) {
+        throw new CategoryInUseError(usedByTransactions, usedByBudgets);
+      }
+      const { error } = await supabase.from("categories").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["categories"] });
+    },
+  });
+}

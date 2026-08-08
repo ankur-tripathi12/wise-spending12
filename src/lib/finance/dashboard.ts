@@ -314,7 +314,14 @@ export function buildInsights({
     const largest = sorted[0]!;
     const rest = sorted.slice(1);
     const median = rest.map((t) => t.amount).sort((a, b) => a - b)[Math.floor(rest.length / 2)] ?? 0;
-    if (median > 0 && largest.amount >= median * 5) {
+    // A recurring charge of the same size last month isn't unusual (rent, EMIs).
+    const recurring = previousTransactions.some(
+      (t) =>
+        t.type === "EXPENSE" &&
+        t.categoryName === largest.categoryName &&
+        Math.abs(t.amount - largest.amount) <= largest.amount * 0.25,
+    );
+    if (!recurring && median > 0 && largest.amount >= median * 5) {
       candidates.push({
         id: `unusual-${largest.id}`,
         headline: `${largest.description || largest.categoryName} at ${formatCurrency(largest.amount, currency)} is unusually large this month.`,

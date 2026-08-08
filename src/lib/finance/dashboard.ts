@@ -372,14 +372,15 @@ export function buildInsights({
       });
     } else {
       const change =
-        previousComparableSummary.savingsRate !== null
-          ? summary.savingsRate - previousComparableSummary.savingsRate
+        previousComparableSummary.savingsRate !== null &&
+        currentComparableSummary.savingsRate !== null
+          ? currentComparableSummary.savingsRate - previousComparableSummary.savingsRate
           : null;
       if (change !== null && Math.abs(change) >= 3) {
         candidates.push({
           id: "savings-rate-shift",
           headline: `Your savings rate is ${formatPercent(Math.abs(change), 1)} ${change > 0 ? "up" : "down"} on last month.`,
-          detail: `${formatPercent(summary.savingsRate, 1)} vs ${formatPercent(previousComparableSummary.savingsRate ?? 0, 1)}${sameWindow}.`,
+          detail: `${formatPercent(currentComparableSummary.savingsRate ?? 0, 1)} vs ${formatPercent(previousComparableSummary.savingsRate ?? 0, 1)}${sameWindow}.`,
           severity: "info",
           weight: 30,
         });

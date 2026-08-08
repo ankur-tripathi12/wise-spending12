@@ -128,7 +128,7 @@ function InsightsPage() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <StatBlock
                   label="Expenses"
-                  value={view.summary.expenses}
+                  value={view.currentComparable.expenses}
                   currency={currency}
                   delta={percentChange(view.currentComparable.expenses, view.comparable.expenses)}
                   deltaGoodWhen="down"
@@ -136,14 +136,14 @@ function InsightsPage() {
                 />
                 <StatBlock
                   label="Savings"
-                  value={view.summary.savings}
+                  value={view.currentComparable.savings}
                   currency={currency}
-                  tone={view.summary.savings < 0 ? "negative" : "neutral"}
+                  tone={view.currentComparable.savings < 0 ? "negative" : "neutral"}
                   hint={windowLabel}
                 />
                 <StatBlock
                   label="Savings rate"
-                  value={view.summary.savingsRate}
+                  value={view.currentComparable.savingsRate}
                   currency={currency}
                   format="percent"
                   hint={

@@ -1,1160 +1,523 @@
-# Wise Spend
+# SpendWise — Personal Finance & Spending Intelligence
 
-PROJECT: SpendWise — Personal Finance & Spending Intelligence
+> A full-stack personal finance application that helps users track transactions, manage budgets, understand spending patterns, and generate explainable financial insights.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-SpendWise-245C43)](YOUR_LIVE_URL)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](YOUR_GITHUB_URL)
 
+---
 
-We are building a serious personal finance web application called "SpendWise".
+## Overview
 
+SpendWise is a personal finance management application built around a simple idea:
 
+**Tracking expenses is not enough. Users should be able to understand what their spending means.**
 
-IMPORTANT:
+The application combines transaction management, category-based budgets, financial analytics, CSV import, and a deterministic insights engine to help users identify spending patterns, budget overruns, unusual transactions, savings-rate changes, and projected month-end spending.
 
-Do NOT start by generating individual pages or a finished dashboard.
+The project focuses on:
 
-First establish the complete product structure, information architecture, design system, reusable component system, routing plan, and data model.
+- Clean and minimal user experience
+- Accurate financial calculations
+- Explainable spending intelligence
+- Secure user-specific data
+- Responsive desktop and mobile interfaces
+- Reliable CSV data ingestion
+- Reusable component architecture
 
-Do not improvise screens independently.
+---
 
+## Features
 
+### Transaction Management
 
-The goal is to build a polished, minimal, professional financial product — NOT a typical AI-generated SaaS website.
+- Add, edit, and delete income and expense transactions
+- Categorize transactions
+- Track payment methods
+- Search transactions
+- Filter by transaction type, category, and payment method
+- Sort by date, amount, and category
+- Monthly transaction context
+- Responsive desktop table and mobile transaction list
+- Input validation and product-level error handling
 
+### Budget Management
 
+- Create monthly category budgets
+- Edit and delete budgets
+- Track budget utilization
+- Automatic budget status indicators:
+  - Green — below 80%
+  - Amber — 80–100%
+  - Red — over budget
+- Remaining and overspent amount calculation
+- Categories without an assigned budget
+- Duplicate budget prevention
+- Budget changes reflected across Dashboard and Insights
 
-==================================================
+### Spending Analytics
 
-1. PRODUCT VISION
+- Income vs expenses
+- Savings calculation
+- Savings rate
+- Cumulative spending trends
+- Category spending distribution
+- Monthly spending history
+- Budget vs actual spending
+- Largest transactions
+- Month-to-date comparisons
+- Spending concentration analysis
 
-==================================================
+### Spending Intelligence
 
+SpendWise uses deterministic and explainable calculations rather than relying on an opaque AI model.
 
+The insights engine identifies:
 
-SpendWise helps users understand their personal finances rather than simply recording expenses.
+- Month-over-month spending changes
+- Savings-rate changes
+- Budget utilization
+- Budget overspending
+- Average daily spending
+- Month-end spending forecasts
+- Category concentration
+- Unusual transactions
+- High-spending categories
 
+The same financial calculation logic is shared across the Dashboard, Analytics, and Insights sections to keep figures consistent.
 
+### CSV Import
 
-Core product loop:
+SpendWise supports importing existing financial records through CSV files.
 
+The importer provides:
 
-
-TRACK → ANALYZE → UNDERSTAND → ACT
-
-
-
-The application should allow users to:
-
-
-
-- Track income and expenses
-
-- Organize transactions into categories
-
-- Set monthly budgets
-
-- Analyze spending patterns
-
-- Compare spending across months
-
-- Detect unusual spending
-
-- Receive useful financial insights
-
-- Import transactions from CSV later
-
-- Eventually support intelligent transaction categorization and forecasting
-
-
-
-The product should feel like a real consumer finance application that could actually be used daily.
-
-
-
-It must NOT feel like a college project or an AI-generated template.
-
-
-
-==================================================
-
-2. PRODUCT STRUCTURE
-
-==================================================
-
-
-
-Use this application map as the source of truth.
-
-
-
-Authentication:
-
-- Login
-
-- Register
-
-- Forgot Password
-
-
-
-Main application:
-
-- Dashboard
-
-- Transactions
-
-- Analytics
-
-- Budgets
-
-- Insights
-
-- Import
-
-- Settings
-
-
-
-Dashboard:
-
-- Financial overview
-
-- Income
-
-- Expenses
-
-- Savings
-
-- Budget status
-
-- Recent transactions
-
-- Important insights
-
-
-
-Transactions:
-
-- All transactions
-
-- Add transaction
-
-- Edit transaction
-
-- Delete transaction
-
-- Search
-
-- Filter
-
-- Sort
-
-
-
-Analytics:
-
-- Spending overview
-
-- Category analysis
-
-- Monthly spending trends
-
-- Income vs expense
-
-- Spending patterns
-
-
-
-Budgets:
-
-- Budget overview
-
-- Create budget
-
-- Edit budget
-
-- Budget performance
-
-- Budget warnings
-
-
-
-Insights:
-
-- Spending insights
-
-- Budget alerts
-
-- Unusual spending
-
-- Recommendations
-
-
-
-Import:
-
-- CSV transaction import
-
+- Automatic column mapping
+- User-adjustable column mapping
+- Multiple date format options
+- Income/expense type detection
+- Category mapping
+- Payment-method normalization
+- Row-level validation
+- Duplicate detection
+- In-file duplicate detection
 - Import preview
+- Batch insertion
+- Partial-failure reporting
+- No database writes before confirmation
 
-- Validation
+The complete CSV file is validated even though the UI preview is intentionally limited to a manageable number of rows.
 
-- Import confirmation
+---
 
+## Security
 
+SpendWise uses PostgreSQL Row Level Security (RLS) to isolate user data.
 
-Settings:
+Security considerations include:
 
-- Profile
+- Every user-owned record is scoped to the authenticated user.
+- CSV files cannot provide or override `user_id`.
+- Server-controlled timestamps are not taken from CSV input.
+- Database access is protected by RLS policies.
+- Users cannot access another user's transactions, budgets, categories, or profile.
+- Authentication routes are protected using an authenticated application gate.
 
-- Categories
+The security model was tested using multiple authenticated accounts, including a hostile CSV containing another user's identifiers.
 
-- Currency
+The imported records were still assigned exclusively to the authenticated user, and cross-user database queries were correctly isolated by RLS.
 
-- Account settings
+---
 
+## Architecture
 
-
-==================================================
-
-3. NAVIGATION
-
-==================================================
-
-
-
-Desktop:
-
-
-
-Left sidebar navigation:
-
-
-
-SpendWise logo
-
-----------------
-
-Dashboard
-
-Transactions
-
-Analytics
-
-Budgets
-
-Insights
-
-----------------
-
-Import
-
-Settings
-
-
-
-User profile should be accessible from the top-right.
-
-
-
-Mobile:
-
-
-
-Use a compact bottom navigation with the most important sections:
-
-
-
-Dashboard
+```text
+                    SpendWise
+                        │
+                Authentication
+                        │
+                    App Shell
+                        │
+       ┌────────────────┼────────────────┐
+       │                │                │
+ Transactions        Budgets          CSV Import
+       │                │                │
+       └────────────────┼────────────────┘
+                        │
+                Financial Logic
+                        │
+       ┌────────────────┼────────────────┐
+       │                │                │
+   Dashboard        Analytics        Insights
+                        │
+                    PostgreSQL
+                        │
+                       RLS
+```
+##The General Processing Flow is:
+```
 
 Transactions
-
-Analytics
-
-Budgets
-
-More
-
-
-
-Do not overload the navigation.
-
-
-
-==================================================
-
-4. DESIGN DIRECTION
-
-==================================================
-
-
-
-This is extremely important.
-
-
-
-DO NOT use:
-
-- Neon colors
-
-- Purple/blue AI gradients
-
-- Glassmorphism
-
-- Excessive gradients
-
-- Glowing cards
-
-- Excessive rounded rectangles
-
-- Huge hero sections
-
-- Floating blobs
-
-- Generic AI/SaaS landing-page aesthetics
-
-- Excessive shadows
-
-- Decorative animations
-
-- Overly colorful charts
-
-- Giant typography
-
-- "AI magic" visual clichés
-
-
-
-The design should feel:
-
-
-
-- Minimal
-
-- Mature
-
-- Financial
-
-- Trustworthy
-
-- Calm
-
-- Precise
-
-- Modern
-
-- Premium without being flashy
-
-- Highly usable
-
-
-
-Think "modern financial product", not "AI startup landing page".
-
-
-
-The interface should prioritize hierarchy, whitespace, typography, numbers, and useful information.
-
-
-
-==================================================
-
-5. COLOR SYSTEM
-
-==================================================
-
-
-
-Use a restrained neutral palette.
-
-
-
-Primary background:
-
-- Warm/off-white or very light neutral
-
-
-
-Surface:
-
-- White
-
-
-
-Primary text:
-
-- Very dark charcoal
-
-
-
-Secondary text:
-
-- Muted gray
-
-
-
-Borders:
-
-- Very subtle neutral gray
-
-
-
-Primary accent:
-
-- One restrained deep green / forest green
-
-
-
-Use green primarily for:
-
-- Positive financial states
-
-- Savings
-
-- Success
-
-- Primary actions where appropriate
-
-
-
-Use red only for:
-
-- Negative financial states
-
-- Overspending
-
-- Errors
-
-- Destructive actions
-
-
-
-Use amber/orange sparingly for:
-
-- Warnings
-
-- Approaching budget limits
-
-
-
-Do not introduce additional accent colors unless necessary.
-
-
-
-The color palette should look good even if almost everything is neutral.
-
-
-
-==================================================
-
-6. TYPOGRAPHY
-
-==================================================
-
-
-
-Use a clean modern sans-serif typeface.
-
-
-
-Prioritize:
-
-- Excellent readability
-
-- Clear numerical hierarchy
-
-- Compact headings
-
-- Strong financial figures
-
-- Comfortable body text
-
-
-
-Avoid oversized marketing typography.
-
-
-
-Financial numbers should be visually prominent without becoming enormous.
-
-
-
-Use consistent font weights and spacing throughout the application.
-
-
-
-==================================================
-
-7. SPACING & LAYOUT
-
-==================================================
-
-
-
-Use a consistent spacing system.
-
-
-
-Prefer:
-
-- Generous whitespace
-
-- Clear sections
-
-- Strong alignment
-
-- Simple grids
-
-- Dense enough information for a finance dashboard without feeling crowded
-
-
-
-Avoid:
-
-- Every element inside a card
-
-- Excessive padding
-
-- Random spacing
-
-- Huge empty hero sections
-
-
-
-Not everything needs a card.
-
-
-
-Use cards only when they help group related information.
-
-
-
-==================================================
-
-8. COMPONENT SYSTEM
-
-==================================================
-
-
-
-Before building pages, establish reusable components.
-
-
-
-Examples:
-
-
-
-- Sidebar
-
-- Top navigation
-
-- Mobile navigation
-
-- Page header
-
-- Stat block
-
-- Financial summary
-
-- Transaction row
-
+      │
+      ▼
+Normalized Financial Data
+      │
+      ▼
+Shared Financial Calculations
+      │
+      ├──────────────┬──────────────┬──────────────┐
+      ▼              ▼              ▼              ▼
+ Month-over-      Budget        Forecasts       Outlier
+ Month Change     Analysis                       Detection
+      │              │              │              │
+      └──────────────┴──────────────┴──────────────┘
+                            │
+                            ▼
+                         Insights
+```
+The core database entities are 
+```
+profiles
+├── id
+├── name
+├── email
+├── currency
+└── created_at
+
+categories
+├── id
+├── user_id
+├── name
+├── type
+├── icon
+└── created_at
+
+transactions
+├── id
+├── user_id
+├── type
+├── amount
+├── category_id
+├── description
+├── date
+├── payment_method
+└── created_at
+
+budgets
+├── id
+├── user_id
+├── category_id
+├── amount
+├── month
+└── year
+```
+## Tech Stack
+```
+
+| Layer | Technology |
+|---|---|
+| Frontend | React + TypeScript |
+| Build Tool | Vite |
+| Routing | Tan stack Router|
+| Styling | Tailwind CSS |
+| UI Components | shadcn/ui |
+| Data Fetching & Caching | Tan stack Query |
+| Charts | Recharts |
+| Backend & Database | Supabase |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| Database Security | PostgreSQL Row Level Security (RLS) |
+| CSV Processing | Custom RFC 4180-compatible parser |
+| Validation | TypeScript + Application-level validation |
+| Version Control | Git + GitHub |
+```
+Application Routes 
+```
+/auth/login
+/auth/register
+/auth/forgot-password
+
+/
+└── Dashboard
+
+/transactions
+├── Transaction ledger
+├── Search
+├── Filters
+└── Add/Edit transaction
+
+/analytics
+├── Spending trends
+├── Category analysis
+├── Income vs expenses
+├── Budget vs actual
+└── Monthly history
+
+/budgets
+├── Budget summary
+├── Budget performance
+├── Create/Edit budget
+└── Categories without budgets
+
+/insights
+├── Spending changes
+├── Budget warnings
+├── Forecasts
+├── Unusual transactions
+└── Spending patterns
+
+/import
+├── Upload
+├── Column mapping
+├── Validation
+├── Review
+└── Confirmation
+
+/settings
+/settings/categories
+/settings/preferences
+```
+Project Structure 
+```
+src/
+├── components/
+│   ├── charts/
+│   ├── finance/
+│   ├── layout/
+│   └── ui/
+│
+├── features/
+│   ├── transactions/
+│   ├── budgets/
+│   ├── analytics/
+│   ├── insights/
+│   └── import/
+│
+├── hooks/
+│
+├── lib/
+│   ├── format/
+│   ├── insights/
+│   └── csv/
+│
+└── routes/
+
+supabase/
+└── migrations/
+
+public/
+```
+## Responsive Design
+
+SpendWise is designed as a responsive application rather than a desktop interface simply scaled down for mobile.
+
+### Desktop
+
+- Fixed sidebar navigation
+- Multi-column financial summaries
 - Transaction table
+- Expanded analytics layouts
+- Desktop drawers and dialogs
+
+### Mobile
+
+- Bottom navigation
+- Responsive transaction lists
+- Bottom-sheet transaction forms
+- Stacked analytics sections
+- Touch-friendly controls
+- Safe-area support
 
-- Category badge
+The application was tested across desktop and mobile viewport sizes with no horizontal overflow.
+
+---
 
-- Budget progress indicator
+## Design Principles
 
-- Insight item
+SpendWise intentionally avoids the typical AI-generated SaaS aesthetic.
 
-- Empty state
+The interface uses:
+
+- Warm neutral backgrounds
+- White surfaces
+- A single deep forest-green accent
+- Semantic red and amber states
+- Minimal borders
+- Restrained shadows
+- 8px default radius
+- Compact typography
+- Tabular financial figures
+- Short, subtle transitions
 
-- Loading state
+The goal is to make financial information **clear rather than visually noisy**.
 
-- Error state
+---
 
-- Modal
+## CSV Import Validation
 
-- Drawer
+The CSV importer was tested using a 1,200-row dataset containing:
 
-- Form fields
+- Valid records
+- Malformed data
+- Duplicate transactions
+- Ambiguous dates
+- Invalid amounts
+- Missing categories
+- Category mapping cases
 
-- Date selector
+The full dataset was validated without silently dropping rows.
 
-- Search input
+Example verification:
 
-- Filter control
+```text
+Total rows detected:      1,200
+Importable rows:           1,150
+Possible duplicates:          30
+Invalid rows:                 20
+────────────────────────────────
+Total:                    1,200
+```
 
-- Dropdown
+---
 
-- Button variants
+## Testing & Verification
 
-- Confirmation dialog
+The application was verified across desktop and mobile workflows.
 
-- Chart container
+### Verified Areas
 
+- Authentication
+- Login and registration
+- Password reset
+- Transaction CRUD
+- Transaction search
+- Transaction filtering
+- Transaction sorting
+- Budget creation
+- Budget editing
+- Budget deletion
+- Budget utilization
+- Analytics calculations
+- Month-to-date comparisons
+- Spending insights
+- Forecast calculations
+- Category management
+- CSV import
+- Duplicate detection
+- RLS isolation
+- Mobile responsiveness
+- Safe-area handling
+- Loading states
+- Empty states
+- Error states
+- Accessibility basics
+- TypeScript type checking
+- ESLint
+- Production build
 
+### Security Verification
 
-Components must be reusable.
+Multiple authenticated accounts were used to verify that users cannot access each other's financial records.
 
+CSV security was also tested using a hostile file containing another user's identifiers. Ownership remained tied to the authenticated session, and RLS correctly isolated the records.
 
+---
 
-Do NOT create visually different versions of the same component for different pages unless there is a legitimate UX reason.
+## Getting Started
 
+### Prerequisites
 
+- Node.js or Bun
+- A Supabase project
+- Git
 
-==================================================
+### 1. Clone the repository
 
-9. DATA MODEL
+```bash
+git clone https://github.com/ankur-tripathi12 /wise-spending12.git
+cd wise-spending12
+```
 
-==================================================
+### 2. Install dependencies
 
+Using npm:
 
+```bash
+npm install
+```
 
-Use these core entities as the source of truth.
+Or using Bun:
 
+```bash
+bun install
+```
 
+### 3. Configure environment variables
 
-User:
+Create a local `.env` file using `.env.example` as a reference:
 
+```env
+VITE_SUPABASE_PROJECT_ID=your-project-id
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+VITE_SUPABASE_URL=https://your-project.supabase.co
+```
 
+Never commit `.env` or files containing private credentials.
 
-- id
+### 4. Start the development server
 
-- name
+Using npm:
 
-- email
-
-- password/auth reference
-
-- currency
-
-- createdAt
-
-
-
-Transaction:
-
-
-
-- id
-
-- userId
-
-- type
-
-- amount
-
-- categoryId
-
-- description
-
-- date
-
-- paymentMethod
-
-- createdAt
-
-
-
-Transaction type:
-
-
-
-INCOME
-
-EXPENSE
-
-
-
-Category:
-
-
-
-- id
-
-- userId
-
-- name
-
-- type
-
-- icon
-
-
-
-Budget:
-
-
-
-- id
-
-- userId
-
-- categoryId
-
-- amount
-
-- month
-
-- year
-
-
-
-Do not create separate Income and Expense entities.
-
-
-
-Income and expenses are both transactions differentiated by transaction type.
-
-
-
-==================================================
-
-10. INTELLIGENCE MODEL
-
-==================================================
-
-
-
-The intelligence layer should be based on transaction and budget data.
-
-
-
-Initial insights can include:
-
-
-
-1. Month-over-month spending comparison
-
-
-
-Example:
-
-"Food spending is 18% higher than last month."
-
-
-
-2. Budget utilization
-
-
-
-Example:
-
-"You have used 86% of your shopping budget."
-
-
-
-3. Daily spending rate
-
-
-
-Example:
-
-"Your average daily spending this month is ₹612."
-
-
-
-4. Spending forecast
-
-
-
-Example:
-
-"At your current spending rate, you're projected to spend approximately ₹19,400 this month."
-
-
-
-5. Unusual spending
-
-
-
-Example:
-
-"This transaction is significantly higher than your usual spending in this category."
-
-
-
-6. Category concentration
-
-
-
-Example:
-
-"Food and shopping account for 52% of your monthly expenses."
-
-
-
-Insights should be actionable and concise.
-
-
-
-Avoid generic motivational statements.
-
-
-
-==================================================
-
-11. DASHBOARD PHILOSOPHY
-
-==================================================
-
-
-
-The dashboard should answer these questions immediately:
-
-
-
-1. How much money came in?
-
-2. How much did I spend?
-
-3. How much did I save?
-
-4. Where did my money go?
-
-5. Am I staying within my budgets?
-
-6. Is anything unusual happening?
-
-7. What should I pay attention to?
-
-
-
-The dashboard should NOT simply be a collection of charts.
-
-
-
-Information hierarchy is more important than decoration.
-
-
-
-==================================================
-
-12. CHART DESIGN
-
-==================================================
-
-
-
-Charts should be minimal and informative.
-
-
-
-Use:
-
-- Simple line charts
-
-- Clean bar charts
-
-- Restrained donut/pie charts only where useful
-
-
-
-Avoid:
-
-- Rainbow charts
-
-- Excessive chart colors
-
-- 3D charts
-
-- Decorative graphs
-
-- Too many charts on one screen
-
-
-
-Charts must have:
-
-- Clear labels
-
-- Useful tooltips
-
-- Consistent formatting
-
-- Proper empty states
-
-
-
-==================================================
-
-13. RESPONSIVE DESIGN
-
-==================================================
-
-
-
-The application must work properly on:
-
-
-
-- Desktop
-
-- Laptop
-
-- Tablet
-
-- Mobile
-
-
-
-Do not simply shrink the desktop interface.
-
-
-
-For mobile:
-
-- Reorganize layouts
-
-- Convert tables into useful transaction cards/list items where necessary
-
-- Use bottom navigation
-
-- Keep financial figures easy to scan
-
-- Maintain comfortable touch targets
-
-
-
-==================================================
-
-14. UX PRINCIPLES
-
-==================================================
-
-
-
-Prioritize:
-
-
-
-- Fast transaction entry
-
-- Clear feedback
-
-- Predictable navigation
-
-- Good empty states
-
-- Useful validation
-
-- Clear error messages
-
-- Accessible controls
-
-- Keyboard-friendly interactions where appropriate
-
-- No unnecessary animations
-
-
-
-Animations should be subtle and functional.
-
-
-
-For example:
-
-- Small transitions
-
-- Progress animations
-
-- Modal transitions
-
-- Hover states
-
-
-
-Never use animation simply to make the interface look "AI generated".
-
-
-
-==================================================
-
-15. BUILD RULES
-
-==================================================
-
-
-
-These rules are mandatory:
-
-
-
-1. Do not duplicate components unnecessarily.
-
-2. Do not create separate data structures for the same concept.
-
-3. Do not invent new navigation sections without justification.
-
-4. Do not introduce random colors.
-
-5. Do not create a different design language for each page.
-
-6. Every screen must use the same design system.
-
-7. Every screen must use the same underlying data model.
-
-8. Keep the codebase modular but compact.
-
-9. Avoid unnecessary abstractions.
-
-10. Do not add features outside the defined scope without asking first.
-
-11. Prioritize functionality over decoration.
-
-12. Avoid placeholder content that contradicts the data model.
-
-13. Build progressively rather than generating the entire application blindly.
-
-
-
-==================================================
-
-16. DEVELOPMENT PHASES
-
-==================================================
-
-
-
-Follow this sequence:
-
-
-
-PHASE 1:
-
-Product structure + information architecture
-
-
-
-PHASE 2:
-
-Design system + reusable components
-
-
-
-PHASE 3:
-
-Database/data model
-
-
-
-PHASE 4:
-
-Application routing
-
-
-
-PHASE 5:
-
-Authentication
-
-
-
-PHASE 6:
-
-Dashboard
-
-
-
-PHASE 7:
-
-Transactions
-
-
-
-PHASE 8:
-
-Budgets
-
-
-
-PHASE 9:
-
-Analytics
-
-
-
-PHASE 10:
-
-Insights/intelligence
-
-
-
-PHASE 11:
-
-CSV import
-
-
-
-PHASE 12:
-
-Polish, validation, responsive behavior and deployment preparation
-
-
-
-Do not skip directly to Phase 6.
-
-
-
-==================================================
-
-17. IMPORTANT — FIRST RESPONSE
-
-==================================================
-
-
-
-For this first step, DO NOT generate the dashboard or any individual application screen.
-
-
-
-First create and show me:
-
-
-
-1. The final sitemap
-
-2. Navigation structure
-
-3. Design system
-
-4. Reusable component inventory
-
-5. Data model
-
-6. Application architecture
-
-7. Suggested implementation phases
-
-
-
-Then STOP and wait for my confirmation.
-
-
-
-Do not start generating individual screens until I explicitly approve the structure.
-
-
-
-The structure is the source of truth for everything that follows.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/70ba890d-fdac-4df7-9229-3806887630a3).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
 npm run dev
 ```
+
+Or using Bun:
+
+```bash
+bun run dev
+```
+
+Open the local URL provided by the development server.
+
+---
+
+## Project Status
+
+**MVP Complete**
+
+The current version includes:
+
+- Authentication
+- Transaction management
+- Budget management
+- Financial analytics
+- Deterministic spending intelligence
+- CSV import
+- Category management
+- Responsive UI
+- PostgreSQL RLS security
+- Loading, empty, and error states
+
+---
+
+## Future Improvements
+
+Potential future improvements include:
+
+- Recurring transactions
+- Bank account integrations
+- Financial goals
+- Subscription tracking
+- Exportable financial reports
+- More advanced trend analysis
+- Multi-account support
+- Automated financial reminders
+
+These features are intentionally outside the current MVP scope.
+
+---
+
+## License
+
+This project is currently intended as a portfolio project.

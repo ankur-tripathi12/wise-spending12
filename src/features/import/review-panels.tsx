@@ -227,7 +227,7 @@ export function PreviewTable({
 
   const shown = rows.slice(0, PREVIEW_LIMIT);
   const categoryName = (row: ValidatedRow) =>
-    categories.find((c) => c.id === row.categoryId)?.name ?? row.categoryRaw || "—";
+    categories.find((c) => c.id === row.categoryId)?.name ?? (row.categoryRaw || "—");
 
   return (
     <>

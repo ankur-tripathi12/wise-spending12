@@ -8,7 +8,7 @@ export function AppShell({
   onAddTransaction,
 }: {
   children: ReactNode;
-  onAddTransaction?: () => void;
+  onAddTransaction?: (() => void) | undefined;
 }) {
   return (
     <div className="flex min-h-screen bg-background">

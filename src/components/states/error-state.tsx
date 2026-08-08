@@ -30,7 +30,7 @@ export function ErrorState({
   );
 }
 
-export function InlineFieldError({ message }: { message?: string }) {
+export function InlineFieldError({ message }: { message?: string | undefined }) {
   if (!message) return null;
   return <p className="mt-1 text-xs text-negative">{message}</p>;
 }

@@ -1,0 +1,1 @@
+DELETE FROM auth.users WHERE email IN ('sw.phase10@gmail.com','sw.phase10b@gmail.com');

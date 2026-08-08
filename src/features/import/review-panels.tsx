@@ -199,8 +199,8 @@ export function DuplicateToggle({
               Import possible duplicates
             </Label>
             <p className="mt-1 max-w-prose text-xs text-muted-foreground">
-              {count} row{count === 1 ? "" : "s"} match a transaction you already have, or repeat
-              inside this file. They are skipped by default.
+              {count} row{count === 1 ? "" : "s"} {count === 1 ? "matches" : "match"} a transaction
+              you already have, or repeats inside this file. They are skipped by default.
             </p>
           </div>
           <Switch id="include-duplicates" checked={includeDuplicates} onCheckedChange={onChange} />

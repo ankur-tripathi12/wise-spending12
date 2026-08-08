@@ -284,7 +284,7 @@ export function buildInsights({
       candidates.push({
         id: "total-spend-change",
         headline: `Total spending is ${formatPercent(Math.abs(change))} ${change > 0 ? "higher" : "lower"} than last month.`,
-        detail: `${formatCurrency(summary.expenses, currency)} vs ${formatCurrency(previousComparableSummary.expenses, currency)}${sameWindow}.`,
+        detail: `${formatCurrency(currentComparableSummary.expenses, currency)} vs ${formatCurrency(previousComparableSummary.expenses, currency)}${sameWindow}.`,
         severity: change > 0 ? "warning" : "info",
         weight: 55 + Math.min(Math.abs(change), 200) / 10,
       });
@@ -292,11 +292,11 @@ export function buildInsights({
   }
 
   // 4. Average daily spend, once there is enough of the month to average over.
-  if (summary.expenses > 0 && elapsedDays >= 5) {
+  if (currentComparableSummary.expenses > 0 && elapsedDays >= 5) {
     candidates.push({
       id: "avg-daily",
-      headline: `Your average daily spending is ${formatCurrency(summary.expenses / elapsedDays, currency)}.`,
-      detail: `${formatCurrency(summary.expenses, currency)} across ${elapsedDays} days.`,
+      headline: `Your average daily spending is ${formatCurrency(currentComparableSummary.expenses / elapsedDays, currency)}.`,
+      detail: `${formatCurrency(currentComparableSummary.expenses, currency)} across ${elapsedDays} days.`,
       severity: "info",
       weight: 20,
     });

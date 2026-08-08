@@ -31,6 +31,7 @@ export function CategoryBreakdown({
       isEmpty={slices.length === 0}
       emptyMessage="No expenses recorded for this month yet."
       height={260}
+      fluidOnMobile
     >
       <div className="flex h-full flex-col gap-4 sm:flex-row sm:items-center">
         <figure

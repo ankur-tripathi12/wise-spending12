@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Panel } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +16,8 @@ export function ChartContainer({
   isEmpty,
   emptyMessage = "No data for this period yet.",
   height = 240,
+  /** Lets the body collapse to its content on mobile, where charts are hidden. */
+  fluidOnMobile = false,
   children,
   className,
 }: {
@@ -26,6 +28,7 @@ export function ChartContainer({
   isEmpty?: boolean;
   emptyMessage?: string;
   height?: number;
+  fluidOnMobile?: boolean;
   children: ReactNode;
   className?: string;
 }) {
@@ -40,7 +43,14 @@ export function ChartContainer({
         </div>
         {action}
       </div>
-      <div style={{ height }} className="w-full">
+      <div
+        className={cn("w-full", fluidOnMobile && "sm:h-[var(--chart-height)]")}
+        style={
+          fluidOnMobile
+            ? ({ "--chart-height": `${height}px` } as CSSProperties)
+            : { height }
+        }
+      >
         {loading ? (
           <Skeleton className="size-full rounded-md" />
         ) : isEmpty ? (

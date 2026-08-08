@@ -54,7 +54,7 @@ export function SpendingTrend({
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 4, right: 8, bottom: 0, left: 4 }}>
             <CartesianGrid stroke="var(--color-border)" vertical={false} />
-            <XAxis dataKey="label" interval={4} {...chartAxisProps} />
+            <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={24} {...chartAxisProps} />
             <YAxis
               width={56}
               tickFormatter={(value: number) => formatCurrency(value, currency, { compact: true })}

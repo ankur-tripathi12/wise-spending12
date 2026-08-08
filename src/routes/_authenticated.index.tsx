@@ -58,8 +58,8 @@ function DashboardPage() {
   const prior = useTransactions(previous.month, previous.year);
   const budgets = useBudgets(month, year);
 
-  const transactions = current.data ?? [];
-  const previousTransactions = prior.data ?? [];
+  const transactions = useMemo(() => current.data ?? [], [current.data]);
+  const previousTransactions = useMemo(() => prior.data ?? [], [prior.data]);
 
   // A partial current month must only ever be compared with the same elapsed
   // days of the previous month.

@@ -69,7 +69,7 @@ function TransactionsPage() {
   const [draft, setDraft] = useState<TransactionDraft | undefined>(undefined);
   const [pendingDelete, setPendingDelete] = useState<TransactionView | null>(null);
 
-  const transactions = query.data ?? [];
+  const transactions = useMemo(() => query.data ?? [], [query.data]);
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();

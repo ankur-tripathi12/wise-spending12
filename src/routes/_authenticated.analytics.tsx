@@ -55,8 +55,8 @@ function AnalyticsPage() {
   const budgets = useBudgets(month, year);
   const history = useMonthlyHistory(month, year, 6);
 
-  const transactions = current.data ?? [];
-  const previousTransactions = prior.data ?? [];
+  const transactions = useMemo(() => current.data ?? [], [current.data]);
+  const previousTransactions = useMemo(() => prior.data ?? [], [prior.data]);
 
   // A partial month is only ever compared with the same elapsed days of the
   // previous month, exactly as the dashboard does.

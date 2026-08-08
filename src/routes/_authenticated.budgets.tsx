@@ -69,8 +69,8 @@ function BudgetsPage() {
   const [draft, setDraft] = useState<BudgetDraft | undefined>(undefined);
   const [pendingDelete, setPendingDelete] = useState<BudgetView | null>(null);
 
-  const budgets = budgetsQuery.data ?? [];
-  const transactions = transactionsQuery.data ?? [];
+  const budgets = useMemo(() => budgetsQuery.data ?? [], [budgetsQuery.data]);
+  const transactions = useMemo(() => transactionsQuery.data ?? [], [transactionsQuery.data]);
 
   // Spending against budgets reuses the shared, deterministic budget maths.
   const rows = useMemo(() => budgetRows(budgets, transactions), [budgets, transactions]);

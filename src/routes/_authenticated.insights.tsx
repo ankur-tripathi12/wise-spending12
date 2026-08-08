@@ -43,8 +43,8 @@ function InsightsPage() {
   const prior = useTransactions(previous.month, previous.year);
   const budgets = useBudgets(month, year);
 
-  const transactions = current.data ?? [];
-  const previousTransactions = prior.data ?? [];
+  const transactions = useMemo(() => current.data ?? [], [current.data]);
+  const previousTransactions = useMemo(() => prior.data ?? [], [prior.data]);
 
   const now = new Date();
   const daysInSelected = new Date(year, month, 0).getDate();

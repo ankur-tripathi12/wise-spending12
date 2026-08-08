@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+
 import type { TransactionView } from "@/components/finance/transaction-row";
 import type { Budget, Category, PaymentMethod, TransactionType } from "@/lib/finance/types";
 import { monthRange } from "@/lib/format";
@@ -93,5 +94,56 @@ export function useCategories() {
       if (error) throw error;
       return (data ?? []) as Category[];
     },
+  });
+}
+
+export interface TransactionInput {
+  id?: string;
+  type: TransactionType;
+  amount: number;
+  category_id: string;
+  description: string;
+  date: string;
+  payment_method: PaymentMethod;
+}
+
+/** Anything that changes transactions also changes budgets-derived figures. */
+function useFinanceInvalidation() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+    void queryClient.invalidateQueries({ queryKey: ["budgets"] });
+  };
+}
+
+/** Create when no id is supplied, update when there is one. */
+export function useSaveTransaction() {
+  const invalidate = useFinanceInvalidation();
+  return useMutation({
+    mutationFn: async ({ id, ...values }: TransactionInput) => {
+      if (id) {
+        const { error } = await supabase.from("transactions").update(values).eq("id", id);
+        if (error) throw error;
+        return;
+      }
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("transactions")
+        .insert({ ...values, user_id: auth.user.id });
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteTransaction() {
+  const invalidate = useFinanceInvalidation();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("transactions").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
   });
 }

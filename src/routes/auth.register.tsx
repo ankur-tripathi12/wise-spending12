@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth/register")({
   head: () => ({
@@ -52,7 +53,7 @@ function RegisterPage() {
     });
     setSubmitting(false);
     if (signUpError) {
-      setError(signUpError.message);
+      setError(authErrorMessage(signUpError));
       return;
     }
     if (data.session) {

@@ -2,7 +2,7 @@
  * Turns provider auth errors into product-level copy. Nothing internal —
  * no status codes, provider names or raw messages — reaches the screen.
  */
-export function authErrorMessage(error: { message?: string; status?: number } | null): string {
+export function authErrorMessage(error: { message?: string } | null | undefined): string {
   const raw = (error?.message ?? "").toLowerCase();
 
   if (raw.includes("invalid login credentials"))

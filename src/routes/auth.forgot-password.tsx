@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth/forgot-password")({
   head: () => ({
@@ -34,7 +35,7 @@ function ForgotPasswordPage() {
     });
     setSubmitting(false);
     if (resetError) {
-      setError(resetError.message);
+      setError(authErrorMessage(resetError));
       return;
     }
     setSent(true);

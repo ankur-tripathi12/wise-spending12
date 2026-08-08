@@ -25,9 +25,10 @@ export function useAuth() {
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await queryClient.cancelQueries();
     queryClient.clear();
-    await navigate({ to: "/auth/login" });
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth/login", replace: true });
   };
 
   return {

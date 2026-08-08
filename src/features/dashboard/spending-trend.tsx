@@ -26,7 +26,7 @@ export function SpendingTrend({
 }: {
   points: SpendPoint[];
   currency: string;
-  loading?: boolean;
+  loading: boolean;
   selected: { month: number; year: number };
   previous: { month: number; year: number };
   hasPrevious: boolean;

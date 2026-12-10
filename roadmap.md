@@ -1,0 +1,8 @@
+# Current tasks
+
+- [x] Reproduce the preview connection error and verify its configuration is present.
+- [x] Run basic and deep security reviews.
+- [x] Update vulnerable production packages and confirm the dependency scan is clean.
+- [ ] Resolve the framework update's type error and verify the preview again.
+- [ ] Finish lint checks.
+- [ ] Commit the changes for the connected GitHub sync.

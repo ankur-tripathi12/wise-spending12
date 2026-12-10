@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { WelcomeGuide } from "./welcome-guide";
 
 export function TopBar({ onAddTransaction }: { onAddTransaction?: (() => void) | undefined }) {
   const { user, signOut } = useAuth();
@@ -31,6 +32,7 @@ export function TopBar({ onAddTransaction }: { onAddTransaction?: (() => void) |
       </div>
 
       <div className="flex items-center gap-2">
+        <WelcomeGuide />
         {onAddTransaction ? (
           <Button size="sm" onClick={onAddTransaction} className="gap-1.5">
             <Plus className="size-4" />

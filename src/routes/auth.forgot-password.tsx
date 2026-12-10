@@ -9,8 +9,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth/forgot-password")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex" },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Reset password — SpendWise" },
       { name: "description", content: "Request a password reset link for your SpendWise account." },
       { property: "og:title", content: "Reset password — SpendWise" },

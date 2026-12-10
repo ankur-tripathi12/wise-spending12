@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth/login")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Sign in — SpendWise" },
@@ -43,7 +44,7 @@ function LoginPage() {
     setRecovery(recoveryFlow);
     if (recoveryFlow) return;
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/", replace: true });
+      if (data.session) void navigate({ to: "/dashboard", replace: true });
     });
   }, [navigate]);
 
@@ -57,7 +58,7 @@ function LoginPage() {
       setError(authErrorMessage(signInError));
       return;
     }
-    await navigate({ to: "/", replace: true });
+    await navigate({ to: "/dashboard", replace: true });
   };
 
   const onSetPassword = async (event: React.FormEvent) => {
@@ -76,7 +77,7 @@ function LoginPage() {
     }
     toast.success("Password updated");
     window.location.hash = "";
-    await navigate({ to: "/", replace: true });
+    await navigate({ to: "/dashboard", replace: true });
   };
 
   if (recovery) {

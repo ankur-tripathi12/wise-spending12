@@ -19,6 +19,7 @@ import {
 import { monthLabel, previousMonth } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/insights")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Insights — SpendWise" },

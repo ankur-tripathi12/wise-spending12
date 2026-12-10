@@ -23,9 +23,12 @@ import { CategoryBreakdown } from "@/features/dashboard/category-breakdown";
 import { BudgetStatus, ImportantInsights } from "@/features/dashboard/budget-and-insights";
 import { DashboardSkeleton } from "@/features/dashboard/dashboard-skeleton";
 
-export const Route = createFileRoute("/_authenticated/")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Dashboard — SpendWise" },
       {
         name: "description",

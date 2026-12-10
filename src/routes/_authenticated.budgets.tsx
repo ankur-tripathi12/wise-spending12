@@ -38,6 +38,7 @@ import {
 } from "@/features/budgets/budget-form";
 
 export const Route = createFileRoute("/_authenticated/budgets")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Budgets — SpendWise" },

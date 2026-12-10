@@ -30,8 +30,11 @@ import {
 import { importableRows, unresolvedCategories, validateRows } from "@/lib/import/validate";
 
 export const Route = createFileRoute("/_authenticated/import")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Import transactions — SpendWise" },
       {
         name: "description",

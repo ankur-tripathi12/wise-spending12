@@ -37,6 +37,7 @@ import {
 import type { Category, TransactionType } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/_authenticated/settings/categories")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Categories — SpendWise" },

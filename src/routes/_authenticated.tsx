@@ -5,6 +5,7 @@ import { MonthProvider } from "@/hooks/use-month";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated")({
+  staticData: { sitemap: "exclude-subtree" },
   component: AuthenticatedLayout,
 });
 

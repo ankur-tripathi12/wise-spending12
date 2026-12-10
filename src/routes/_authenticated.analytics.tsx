@@ -29,8 +29,11 @@ import {
 import { AnalyticsSkeleton } from "@/features/analytics/analytics-skeleton";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Analytics — SpendWise" },
       {
         name: "description",

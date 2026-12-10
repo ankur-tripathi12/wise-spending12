@@ -36,6 +36,7 @@ import {
 } from "@/features/transactions/transaction-form";
 
 export const Route = createFileRoute("/_authenticated/transactions")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Transactions — SpendWise" },

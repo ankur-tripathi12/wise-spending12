@@ -10,8 +10,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth/register")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Create account — SpendWise" },
       {
         name: "description",
@@ -57,7 +60,7 @@ function RegisterPage() {
       return;
     }
     if (data.session) {
-      await navigate({ to: "/", replace: true });
+      await navigate({ to: "/dashboard", replace: true });
       return;
     }
     toast.success("Check your inbox to confirm your email.");

@@ -9,8 +9,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 
 export const Route = createFileRoute("/_authenticated/settings/")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Profile settings — SpendWise" },
       { name: "description", content: "Update the name shown across your SpendWise account." },
       { property: "og:title", content: "Profile settings — SpendWise" },

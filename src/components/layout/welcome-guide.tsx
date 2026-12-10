@@ -33,7 +33,7 @@ const STEPS: GuideStep[] = [
     icon: LayoutDashboard,
     title: "Welcome to SpendWise",
     body: "SpendWise helps you track what comes in and goes out, see where it goes, and act on it. Your Dashboard summarises the selected month: income, expenses, savings and what needs attention. Switch months from the selector at the top.",
-    to: "/",
+    to: "/dashboard",
     cta: "Open Dashboard",
   },
   {
@@ -94,7 +94,8 @@ export function WelcomeGuide() {
     setOpen(false);
   };
 
-  const current = STEPS[step] ?? STEPS[0]!;
+  const current = STEPS[step] ?? STEPS[0];
+  if (!current) return null;
   const Icon = current.icon;
   const isLast = step === STEPS.length - 1;
 

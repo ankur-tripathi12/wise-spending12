@@ -13,8 +13,11 @@ import { CURRENCIES } from "@/lib/format";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 
 export const Route = createFileRoute("/_authenticated/settings/preferences")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
       { title: "Preferences — SpendWise" },
       {
         name: "description",

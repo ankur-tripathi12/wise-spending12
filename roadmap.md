@@ -5,4 +5,5 @@
 - [x] Update vulnerable production packages and confirm the dependency scan is clean.
 - [ ] Resolve the framework update's type error and verify the preview again.
 - [ ] Finish lint checks.
-- [ ] Commit the changes for the connected GitHub sync.
+- [x] Commit the changes for the connected GitHub sync.
+- [x] Diagnose the login failure: credentials were rejected and the password reset is awaiting the user.

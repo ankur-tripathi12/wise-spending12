@@ -7,3 +7,4 @@
 - [ ] Finish lint checks.
 - [x] Commit the changes for the connected GitHub sync.
 - [x] Diagnose the login failure: credentials were rejected and the password reset is awaiting the user.
+- [ ] Fix the public-homepage SEO finding after approval to replace the previously approved private homepage and move the dashboard to /dashboard.
